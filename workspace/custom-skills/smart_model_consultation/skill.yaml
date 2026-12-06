@@ -1,0 +1,5 @@
+name: "smart_model_consultation"
+title: "上位モデルへの相談（2通構成）"
+description: "FableやOpusなどの上位モデルに方針・設計・作り方・現行法の監査を聞くとき、我々の解釈で相手の案を汚さずに引き出すための2通構成の相談手順。"
+category: "Work and knowledge"
+include_in_prompt: true

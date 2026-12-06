@@ -1,0 +1,5 @@
+name: image_flyer_price_reading
+title: Reading image flyers for prices
+description: Read prices from image based store flyers by opening the source image, enlarging and tiling it, and reporting only verified product price pairs.
+category: Shopping
+include_in_prompt: false
