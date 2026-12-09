@@ -131,61 +131,6 @@ def sentence_problems(src: Path, where: str, sentences) -> list[str]:
 CLAIM_STATUS = ("根拠あり", "一部のみ", "根拠なし")
 SITES_SHOWN = 10
 
-_NUM_TOKEN = re.compile(r"\d+(?:[.,]\d+)?")
-_FULLWIDTH_NUM = str.maketrans("０１２３４５６７８９．", "0123456789.")
-
-
-def _num_tokens(s: str) -> set[str]:
-    return set(_NUM_TOKEN.findall(s.translate(_FULLWIDTH_NUM)))
-
-
-def sentence_warnings(src: Path, where: str, sentences) -> list[str]:
-    """照合は通る文への「要目視」警告。引用側の警告（report.quote_warnings）に加え、
-    解説文（text）にあって引用に無い数値を見る。固有名詞や意味レベルの一致は機械では見ない
-    （残る型は SKILL.md に明記）。"""
-    warns = []
-    if not isinstance(sentences, list):
-        return warns
-    for i, s in enumerate(sentences, 1):
-        if not isinstance(s, dict) or not isinstance(s.get("text"), str):
-            continue
-        quotes = s.get("quotes") if isinstance(s.get("quotes"), list) else []
-        for q in quotes:
-            if isinstance(q, dict):
-                warns += [f"{where} {i}文目: {w}" for w in report.quote_warnings(src, q)]
-        if quotes:
-            in_quotes: set[str] = set()
-            for q in quotes:
-                if isinstance(q, dict) and isinstance(q.get("text"), str):
-                    in_quotes |= _num_tokens(q["text"])
-            missing = _num_tokens(s["text"]) - in_quotes
-            if missing:
-                warns.append(f"{where} {i}文目「{s['text'][:30]}」: 解説文の数値 {'・'.join(sorted(missing))} が引用に無い"
-                             "（原文の別の場所か、足した数値か目視確認）")
-    return warns
-
-
-def collect_warnings(topic: Path, data: dict) -> list[str]:
-    """check() と同じ歩き方で、照合を通った文の要目視警告を集める。"""
-    src = topic / "sources"
-    warns = []
-    levels = data.get("levels") or {}
-    for key, name, _ in LEVELS:
-        lv = levels.get(key)
-        if not isinstance(lv, dict):
-            continue
-        warns += sentence_warnings(src, f"{name}の要旨", lv.get("summary"))
-        for t in lv.get("terms") or []:
-            warns += sentence_warnings(src, f"{name}の用語「{t.get('term')}」", t.get("sentences"))
-        for a in lv.get("answers") or []:
-            warns += sentence_warnings(src, f"{name}の論点「{a.get('claim')}」", a.get("sentences"))
-        for q in lv.get("quiz") or []:
-            if isinstance(q, dict):
-                warns += sentence_warnings(src, f"{name}の問い「{str(q.get('q') or '')[:20]}」の答え", q.get("answer"))
-    if data.get("people_places"):
-        warns += sentence_warnings(src, "人物と媒体", data["people_places"])
-    return warns
-
 
 def check(topic: Path, data: dict) -> list[str]:
     src = topic / "sources"
@@ -210,10 +155,6 @@ def check(topic: Path, data: dict) -> list[str]:
     for c in data.get("claims") or []:
         if not isinstance(c, dict) or report.OLD_STATUS.get(c.get("status"), c.get("status")) not in CLAIM_STATUS:
             bad.append(f"論点の状態は {'・'.join(CLAIM_STATUS)} のどれか: {json.dumps(c, ensure_ascii=False)[:60]}")
-        elif (report.OLD_STATUS.get(c.get("status"), c.get("status")) == "根拠あり"
-              and isinstance(c.get("quotes"), list) and not c["quotes"]):
-            # 引用の欄があるのに空なら、「根拠あり」の言いっぱなしを止める
-            bad.append(f"論点「{str(c.get('claim', ''))[:30]}」: 状態が「根拠あり」なのに引用が無い")
     if data.get("people_places"):
         bad += sentence_problems(src, "人物と媒体", data["people_places"])
     return bad
@@ -455,10 +396,6 @@ def build(topic: Path, check_only: bool) -> int:
             print(report.MINUS_HINT)
         return 1
     print(f"照合 OK: 解説の文がすべて原文の引用を持つ・検索の記録 {len(records)}本")
-    warns = collect_warnings(topic, data)
-    if warns:
-        print("要目視の警告（照合は通過。意味の反転・数値の足しが無いか目で確認）:")
-        print("\n".join("  " + w for w in warns))
     if check_only:
         return 0
 

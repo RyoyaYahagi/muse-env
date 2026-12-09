@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>源内AI（全国950自治体版）非公式デモサイト｜江戸×デジタル再構築版</title>
+  <meta name="description" content="一般社団法人 日本DX地域創生応援団による『源内AI（全国950自治体版）』公式サイト（digital-supporter.net/genai2/）の内容をもとに、江戸の蘭学・エレキテルと現代デジタルの意匠で再構築した非公式デモサイトです。">
+  <meta name="robots" content="noindex,nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">本文へスキップ</a>
+
+  <!-- ============ ヘッダー ============ -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="源内AI 非公式デモサイト 先頭へ">
+        <span class="brand-seal" aria-hidden="true">源</span>
+        <span class="brand-text">
+          <span class="brand-title">
+            源内AI
+            <span class="brand-badge">全国950自治体版・非公式デモ</span>
+          </span>
+          <span class="brand-sub">オリジナル：一般社団法人 日本DX地域創生応援団</span>
+        </span>
+      </a>
+
+      <nav class="nav-desktop" aria-label="主要ナビゲーション">
+        <a class="nav-link" href="#databank">標準データバンク</a>
+        <a class="nav-link" href="#two">2つの源内AI</a>
+        <a class="nav-link" href="#about">源内とは</a>
+        <a class="nav-link" href="#howto">使い方</a>
+        <a class="nav-link" href="#features">35の機能</a>
+        <a class="nav-link" href="#faq">FAQ</a>
+        <a class="nav-link" href="#unofficial-credits">非公式制作・謝辞</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="btn-nav-cta" href="https://digital-supporter.net/genai2/" target="_blank" rel="noopener">公式サイトのページ ↗</a>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-drawer" aria-label="メニューを開閉">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="nav-drawer" id="nav-drawer" aria-label="モバイルナビゲーション">
+      <div class="nav-drawer-links">
+        <a href="#databank">壱・標準データバンク</a>
+        <a href="#two">弐・2つの源内AI</a>
+        <a href="#about">参・源内とは</a>
+        <a href="#howto">肆・使い方</a>
+        <a href="#forks">伍・フォーク版</a>
+        <a href="#features">陸・35の機能</a>
+        <a href="#databank-apps">漆・データバンク連携</a>
+        <a href="#faq">拾・よくある質問</a>
+      </div>
+      <a href="#unofficial-credits" style="display:block;font-weight:700;font-size:0.86rem;">非公式デモサイト作成者・謝辞へ →</a>
+    </nav>
+
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+  </header>
+
+  <!-- ============ ヒーロー ============ -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-kicker">
+            <span class="seal-stamp seal-stamp--elekiter"><span class="spark-bolt" aria-hidden="true">⚡</span>非公式デモ版・公式とは無関係<span class="spark-bolt" aria-hidden="true">⚡</span></span>
+            <span class="kicker-meta">VER 2.0 · EDO RANGAKU × GOVERNMENT AI</span>
+          </div>
+
+          <h1>
+            「<span class="hl-gold">源内AI Ver2.0</span>」を<span style="white-space:nowrap">無料で活用！</span>
+            <span class="hero-h1-sub">源内AI（全国950自治体版）｜自治体AI 標準データベースと連携した派生バージョン</span>
+          </h1>
+
+          <p class="hero-lead">
+            日本政府のAI戦略の柱であるガバメントAI「源内」（AI源内・ガバメントAI源内）を、行政実務に特化した<strong>35のアプリ</strong>へ統合したプラットフォームです。全国約950自治体の職員17,500人と会員企業の社員が、日々の業務でこの源内AIを無料で利用しています。なお、本ページは公式の開発者・運営団体とは無関係の非公式デモサイトであり、実際の利用登録や各AIの起動は「公式URL」ステッカーの付いたリンク先から利用できます。
+          </p>
+
+          <div class="hero-stats" aria-label="主要数値">
+            <div class="stat-item">
+              <span class="stat-value"><span data-count="950">950</span><small>自治体</small></span>
+              <span class="stat-label">全国約950自治体が活用</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value"><span data-count="17500" data-format="comma">17,500</span><small>人</small></span>
+              <span class="stat-label">自治体職員が利用中</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value"><span data-count="35">35</span><small>アプリ</small></span>
+              <span class="stat-label">行政実務へ統合</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value"><span data-count="2875" data-format="comma">2,875</span><small>万字</small></span>
+              <span class="stat-label">行政ナレッジMCP</span>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn btn-shu btn-magnetic" href="https://digital-supporter.net/join/" target="_blank" rel="noopener">
+              其ノ壱｜無料で利用登録する ↗
+            </a>
+            <a class="btn btn-ghost-light" href="#features">
+              35のアプリ帳を見る ↓
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual-stack">
+          <figure class="hero-art-frame">
+            <img
+              src="./assets/images/hero-gennai.webp"
+              width="1408"
+              height="704"
+              alt="江戸の平賀源内と六人の賢人たちが現代のノートPC・タブレット・ホログラム地図を囲んで自治体DXを議論するイラスト（moss_image生成）"
+              fetchpriority="high"
+            >
+            <figcaption class="hero-art-caption">
+              <span>江戸の蘭学とガバメントAIの邂逅 — 源内AI Ver2.0</span>
+              <span class="tag-moss">Artwork: moss_image</span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <!-- 其ノ弐: Dual Launch Dock -->
+      <div class="hero-dock">
+        <p class="hero-dock-label">
+          <span class="step-badge">其ノ弐</span>
+          <span>使いたいAIを選ぶ ― <strong>源内OSS-AI</strong>（行政実務）と <strong>源内チームAI</strong>（７倍拡張の改造版）を並列で提供</span>
+        </p>
+
+        <div class="launch-pair">
+          <a class="launch-card launch-card--oss" href="https://ai-yamato.east-cloud.jp/mm/" target="_blank" rel="noopener">
+            <span class="launch-thumb">
+              <img src="./assets/images/card-oss-gennai.webp" width="1024" height="768" alt="源内OSS-AI（平賀源内と青写真イラスト・moss_image生成）">
+            </span>
+            <span class="launch-meta">
+              <span class="launch-eyebrow">実務を、速く</span>
+              <span class="launch-title">源内OSS-AI を利用する</span>
+              <span class="launch-sub">行政実務のための35アプリ（デジタル庁無償OSS基盤）</span>
+            </span>
+            <span class="launch-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="launch-card launch-card--team" href="https://digital-supporter.net/mirai-ai/brain.htm" target="_blank" rel="noopener">
+            <span class="launch-thumb">
+              <img src="./assets/images/card-team-seven.webp" width="1024" height="768" alt="源内チームAI（平賀源内ら7人のAIエージェント・moss_image生成）">
+            </span>
+            <span class="launch-meta">
+              <span class="launch-eyebrow">構想を、深く</span>
+              <span class="launch-title">源内チームAI を利用する</span>
+              <span class="launch-sub">AIを7人に魔改造したバージョン（並列RAG評議）</span>
+            </span>
+            <span class="launch-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ パンくず ============ -->
+  <div class="crumb-bar">
+    <div class="wrap crumb-inner">
+      <nav aria-label="パンくずリスト">
+        <a href="https://digital-supporter.net/" target="_blank" rel="noopener">ホーム</a>
+        ／
+        <a href="https://digital-supporter.net/genai2/" target="_blank" rel="noopener">オリジナル源内AIページ</a>
+        ／
+        <strong>「源内AI」を無料で活用（非公式デモ再構築版）</strong>
+      </nav>
+      <span class="mono" style="font-size:0.76rem">Generated visuals: moss_image · Motion: motion-atlas</span>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- ============ 壱：自治体AI標準データバンク連結 ============ -->
+    <section class="section" id="databank">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji" aria-hidden="true">壱</div>
+          <div>
+            <p class="eyebrow">Government AI Standard Databank</p>
+            <h2 class="sec-title">全国950自治体版の源内AIが、<span class="accent-shu">高い正確性を保てる理由</span></h2>
+          </div>
+        </div>
+
+        <div class="databank-panel">
+          <div class="databank-copy">
+            <p>
+              全国950自治体版の源内AIが正確な回答を返せる理由は、<strong>「自治体AI標準データバンク」のMCP</strong>と連携しているためです。全国約950自治体の行政ナレッジを束ねたMCPが、回答の根拠となる一次資料を裏づけています。
+            </p>
+            <a class="btn btn-outline-ink" href="https://digital-supporter.net/mirai-ai/mcp/" target="_blank" rel="noopener">
+              自治体AI標準データバンクを見る ↗
+            </a>
+          </div>
+          <a class="databank-visual" href="https://digital-supporter.net/mirai-ai/mcp/" target="_blank" rel="noopener" aria-label="自治体AI標準データバンク（公式サイトへ）">
+            <img src="./assets/images/databank-isometric.webp" width="1152" height="704" alt="自治体庁舎と江戸の蔵書庫が光ファイバーで結ばれた自治体AI標準データバンクのアイソメトリック図（moss_image生成）" loading="lazy">
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 弐：2つの源内AI ============ -->
+    <section class="section section--alt" id="two">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji" aria-hidden="true">弐</div>
+          <div>
+            <p class="eyebrow">Two GENNAI AI</p>
+            <h2 class="sec-title">2つの源内AI ―「源内OSS-AI」と「源内チームAI」</h2>
+            <p class="sec-lead">
+              源内AIは、日々の行政実務を速く進める<strong>「源内OSS-AI」</strong>と、地域の政策や構想を多角的に練る<strong>「源内チームAI」</strong>の2つを並列で提供しています。会員自治体と会員企業の職員であれば、どちらも無料で利用できます。源内チームAIはデジタル庁のOSSを土台にしつつ、7人のAI専門家を並列稼働させる「7倍拡張」などの独自改良（魔改造）を加えているため、「デジタル庁の仕様どおりのAI」を求める場合は源内OSS-AIのみが対象になります。
+            </p>
+          </div>
+        </div>
+
+        <div class="duo-grid">
+          <article class="duo-card duo-card--oss">
+            <div class="duo-card-media">
+              <img src="./assets/images/card-oss-gennai.webp" width="1024" height="768" alt="源内OSS-AI 平賀源内と青写真イラスト（moss_image生成）" loading="lazy">
+              <span class="duo-card-badge">実務を、速く</span>
+            </div>
+            <div class="duo-card-body">
+              <h3>源内OSS-AI</h3>
+              <p class="duo-lead">デジタル庁の無償OSS「源内」× 全国950自治体版／35アプリ</p>
+              <p class="duo-txt">源内OSS-AIは、デジタル庁が無償でOSS公開したガバメントAI「源内」を基盤に35の自治体業務アプリを統合し、国産のさくらクラウド上で提供しています。</p>
+              <ul class="edo-list">
+                <li>チャット・文章生成・翻訳・画像生成・文字起こし</li>
+                <li><a href="https://digital-supporter.net/mirai-ai/mcp/" target="_blank" rel="noopener">自治体AI_標準データベース</a>・法令AI Lawsy</li>
+                <li>公文書作成・議会答弁作成・政策評価</li>
+                <li>行政書類の自動審査（介護保険・生活保護ほか）</li>
+                <li>交付金申請支援・自治体サイト診断</li>
+              </ul>
+              <div class="duo-card-footer">
+                <a class="btn btn-outline-ink" href="https://ai-yamato.east-cloud.jp/mm/" target="_blank" rel="noopener">源内OSS-AIを利用する ↗</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="duo-card duo-card--team">
+            <div class="duo-card-media">
+              <img src="./assets/images/card-team-seven.webp" width="1024" height="768" alt="源内チームAI 平賀源内ら7人のAIエージェント集合図（moss_image生成）" loading="lazy">
+              <span class="duo-card-badge">構想を、深く</span>
+            </div>
+            <div class="duo-card-body">
+              <h3>源内チームAI</h3>
+              <p class="duo-lead">平賀源内ら 7人のAIエージェントによる公共AI</p>
+              <p class="duo-txt">一方の源内チームAIでは、平賀源内・徳川吉宗・田沼意次・杉田玄白・前野良沢・月光院・青木昆陽の7人のAI専門家がそれぞれの資料（RAG）を手元に持ち、ひとつの地域課題を多角的に検討して提案へまとめます。</p>
+              <ul class="edo-list">
+                <li>政策・産業・DX・医療・子育て・地方創生を多視点で</li>
+                <li>7つの問いを重ね、ひとつの案を磨く</li>
+                <li>庁内の議論のたたき台・総合計画の検討に</li>
+                <li>7人がそれぞれ手元に資料（RAG）を持つ構成</li>
+              </ul>
+              <div class="duo-card-footer">
+                <a class="btn btn-shu" href="https://digital-supporter.net/mirai-ai/brain.htm" target="_blank" rel="noopener">源内チームAIを利用する ↗</a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Interactive 7人衆 Edo Council Theater -->
+        <div class="council-box" aria-label="源内チームAI 7人のAIエージェント紹介">
+          <div class="council-head">
+            <div>
+              <p class="eyebrow" style="margin-bottom:2px">Interactive Edo Council Preview</p>
+              <h3>源内チームAI「七人衆」評議プレビュー</h3>
+            </div>
+            <span class="seal-stamp seal-stamp--on-washi">並列RAG構成</span>
+          </div>
+          <div class="council-roster" id="council-roster" role="tablist" aria-label="7人の歴史人物エージェント"></div>
+          <div class="council-detail" id="council-detail" role="tabpanel" aria-live="polite"></div>
+        </div>
+
+        <div class="callout-box">
+          <h3>
+            <span class="seal-stamp seal-stamp--on-washi">魔改造注記</span>
+            「源内OSS-AI」と「源内チームAI」の関係
+          </h3>
+          <p>
+            <strong>「源内OSS」は、デジタル庁が提供するオープンソースです。</strong>「源内チームAI」は、7人のAI専門家による<span class="kaizou-tag">並列処理機構</span>を組み込む大胆な<span class="kaizou-tag">魔改造</span>を施し、情報処理の厚みと出力精度を高める構成にしています。
+          </p>
+          <p class="caution-line">
+            ※ 7人の並列処理によって情報処理の厚みと出力精度を高める構成ですが、単純計算で全体の性能が7倍になることを保証するものではありません。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 参：ガバメントAI源内とは ============ -->
+    <section class="section" id="about">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji" aria-hidden="true">参</div>
+          <div>
+            <p class="eyebrow">Government AI &ldquo;GENNAI&rdquo;</p>
+            <h2 class="sec-title">ガバメントAI源内（AI源内）とは</h2>
+            <p class="sec-lead">
+              日本の行政DXを牽引する全国948自治体・104社で設立された<a href="https://digital-supporter.net/" target="_blank" rel="noopener">日本DX地域創生応援団</a>（旧デジタル田園都市国家構想応援団）は、国のAI戦略の柱である「源内」の導入と発展を支えるコミュニティとして活動しています。
+            </p>
+          </div>
+        </div>
+
+        <div class="def-box">
+          <p class="def-lead">
+            <strong>ガバメントAI「源内」</strong>とは、デジタル庁が開発して無償で<a href="https://www.digital.go.jp/news/907c8e5d-2f4f-4bd7-9400-37c9f4221d7d" target="_blank" rel="noopener">オープンソース（OSS）公開</a>した日本政府の生成AIであり、国や自治体の職員が文章作成・要約・翻訳・調査などの行政実務に活用でき、自前サーバーへ実装すれば開発費0円で導入できます。
+          </p>
+          <p class="def-alias">
+            ▶ <strong>表記ゆれ</strong>：「源内AI」「AI源内」「ガバメントAI源内」「ガバメントAI 源内」「源内OSS」はいずれもこのガバメントAI「源内」を指す呼び名で、当サイトで紹介する<strong>源内AI（全国950自治体版）</strong>はその自治体向け実装です。
+          </p>
+        </div>
+
+        <p class="sec-lead">
+          ただし、役場内にAIエンジニアがいない小規模自治体ではOSSを自力で構築しにくいため、全国の会員自治体の職員が公式ページからそのまま源内AIを毎日利用しています。
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ 肆：使い方 ============ -->
+    <section class="section section--alt" id="howto">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji" aria-hidden="true">肆</div>
+          <div>
+            <p class="eyebrow">How to use</p>
+            <h2 class="sec-title">2つの源内AIを利用する方法</h2>
+            <p class="sec-lead">
+              はじめに<a href="https://digital-supporter.net/join/" target="_blank" rel="noopener">公式の登録ページ</a>から、日本DX地域創生応援団へ「自治体パートナー」として会員登録（無料会員を含む）を行ってください。登録すると会員限定の源内AIにかかるAPI費用を応援団が負担し、AI関連のセミナー案内もメールで届きます。
+            </p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">其ノ壱</div>
+            <h3>公式ページから利用登録</h3>
+            <p>「自治体パートナー」として会員登録（無料会員を含む）を行ってください。会員限定の源内AIにかかるAPI費用を応援団が負担するため、無料で利用できます。</p>
+            <div class="mt-16">
+              <a class="btn btn-shu" href="https://digital-supporter.net/join/" target="_blank" rel="noopener">利用登録する ↗</a>
+            </div>
+          </div>
+
+          <div class="step-card step-card--two">
+            <div class="step-num">其ノ弐</div>
+            <h3>2つの源内AIから選んで利用</h3>
+            <p>登録後は、日々の行政実務なら<strong>源内OSS-AI</strong>、地域の未来構想なら<strong>源内チームAI</strong>を選んで、国産ガバメントクラウドであるさくらクラウド上のメインバージョンを利用できます。</p>
+            <div class="mt-16" style="display:flex;flex-wrap:wrap;gap:10px">
+              <a class="btn btn-outline-ink" href="https://ai-yamato.east-cloud.jp/mm/" target="_blank" rel="noopener">源内OSS-AI ↗</a>
+              <a class="btn btn-outline-ink" href="https://digital-supporter.net/mirai-ai/brain.htm" target="_blank" rel="noopener">源内チームAI ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <p class="sec-lead">
+          このメインバージョンには、自治体向けの独自機能、交付金申請システム、<a href="https://www.soumu.go.jp/main_sosiki/kenkyu/chiho_jichitaini_AItorans/index.html" target="_blank" rel="noopener">総務省AIトランスフォーメーション研究会</a>で示された介護保険・生活保護の審査AXシステムなどを追加実装しています。
+        </p>
+        <p class="sec-lead" style="margin-top:8px">
+          提供と機能追加開発は<a href="https://digital-supporter.net/" target="_blank" rel="noopener">日本DX地域創生応援団（DX応援団）</a>、インフラ構築は<a href="https://east-cloud.jp/" target="_blank" rel="noopener">EastCloud株式会社</a>が担っています。
+        </p>
+
+        <div class="mt-32">
+          <h3 class="serif" style="font-size:1.3rem;margin:0 0 8px;color:var(--ink)">「源内」の使い方の動画</h3>
+          <p style="margin:0 0 14px">使い方や解説はこちらの動画をご覧ください。</p>
+          <div class="video-frame video-fit">
+            <iframe loading="lazy" src="https://www.youtube.com/embed/DOUwVh8rYSU" title="デジタル庁の無料AI「源内」を使ってみた！公開サイトで利用可能、無償オープンソース化の衝撃" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 伍：フォーク版 ============ -->
+    <section class="section" id="forks">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji" aria-hidden="true">伍</div>
+          <div>
+            <p class="eyebrow">Fork versions</p>
+            <h2 class="sec-title">源内のフォークバージョン</h2>
+            <p class="sec-lead">
+              源内は無償のOSSとして用途ごとに分岐しながら進化を続けており、今後も法人会員が開発したフォーク版が公式サイトに順次掲載される予定です。<br>
+              「源内 for LGWAN」は全職員がさらに安全に利用できるLGWAN回線対応版で、市区町村の全職員利用で月額33,000円かかり、現時点では内田洋行のみが提供しています。
+            </p>
+          </div>
+        </div>
+
+        <div class="forks-grid">
+          <a class="fork-card" href="https://digital-supporter.net/genai-lgwan-u/" target="_blank" rel="noopener">
+            <span class="fork-tag">源内 for LGWAN</span>
+            <h3>LGWAN回線対応版</h3>
+            <p>全職員がさらに安全に利用できるLGWAN回線対応版です。市区町村の全職員利用で月額33,000円かかり、現時点では内田洋行のみが提供しています。</p>
+          </a>
+          <a class="fork-card" href="https://digital-supporter.net/genai-nikoru/" target="_blank" rel="noopener">
+            <span class="fork-tag">にこる版</span>
+            <h3>15歳起業家アレンジ版</h3>
+            <p>株式会社EdFusion代表取締役・近藤にこる氏によるアレンジ版です。第4回AI活用教育賞の次世代クリエイター部門で最優秀作品に選ばれました。</p>
+          </a>
+          <a class="fork-card" href="https://edu-ai.jp/" target="_blank" rel="noopener">
+            <span class="fork-tag">源内 for Teacher</span>
+            <h3>学校の働き方改革版</h3>
+            <p>文部科学省主催のAI活用セミナー向けリンクです。全国の教育委員会や公立学校の教員が多数体験していますが、現時点では商用ではなくデモ版です。</p>
+          </a>
+        </div>
+
+        <div class="video-two-col">
+          <div>
+            <div class="video-frame">
+              <iframe loading="lazy" src="https://www.youtube.com/embed/HAxbKBJabjg" title="デジタル庁「源内AI」ついにLGWAN環境へ！行政の働き方はどう変わる？" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="video-col-cta">
+              <a class="btn btn-outline-ink" href="https://digital-supporter.net/genai-lgwan-u/" target="_blank" rel="noopener">LGWAN版はこちら ↗</a>
+            </div>
+          </div>
+          <div>
+            <div class="video-frame">
+              <iframe loading="lazy" src="https://www.youtube.com/embed/RyXsvPmL4oI" title="デジタル庁「源内AI」15歳起業家の近藤にこるがアレンジ版を無料体験しよう！" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="video-col-cta">
+              <a class="btn btn-outline-ink" href="https://digital-supporter.net/genai-nikoru/" target="_blank" rel="noopener">にこる版はこちら ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <p class="sec-lead">
+          「にこる版」は15歳起業家の<a href="https://ed-fusion.co.jp/" target="_blank" rel="noopener">株式会社EdFusion</a>代表取締役・近藤にこる氏が、自分の強みと地域活動の掛け合わせで挑戦の一歩を支えるようアレンジした源内で、<a href="https://aieduaward.com/" target="_blank" rel="noopener">第4回AI活用教育賞</a>の次世代クリエイター部門で最優秀作品に選ばれました。
+        </p>
+        <p class="sec-lead">
+          「源内 for Teacher」は学校の働き方改革に向けた文部科学省主催のAI活用セミナー向けリンクで、全国の教育委員会や公立学校の教員が多数体験していますが、現時点では商用ではなくデモ版です。
+        </p>
+        <p class="sec-lead">
+          これらに加え、源内は自治体やAIエンジニアごとにカスタマイズされ、各地域のベンダーが使い方説明や追加学習を支援しながら、全国の自治体・公共機関・学校・民間へ実装されていく想定です。
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ 会員限定の理由（勝色ハイライト帯） ============ -->
+    <section class="section section--indigo" id="why-free">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji" aria-hidden="true">零</div>
+          <div>
+            <p class="eyebrow">Why free for members</p>
+            <h2 class="sec-title">開発費0円とAPI費用 ― 会員限定で無料提供する理由</h2>
+          </div>
+        </div>
+
+        <div class="reason-card">
+          <p style="margin:0">
+            デジタル庁が無償公開したソースコードを使っているため<strong>開発費は0円</strong>ですが、稼働に必要なサーバー費やAPI費用に対する公的な補助はありません。<br>
+            そのため、利用時に発生するAPI費用は自治体と行政向けベンダーで構成する日本DX地域創生応援団の会費から支出し、<strong class="hl-kin">会員向けに無料で提供</strong>しています。<br>
+            会員自治体の職員や法人会員の社員以外の方も、<a href="https://digital-supporter.net/join/" target="_blank" rel="noopener">無料会員として公式ページから必ず利用登録</a>を済ませたうえでご活用ください。
+          </p>
+        </div>
+
+        <div class="mt-24">
+          <div class="launch-pair">
+            <a class="launch-card launch-card--oss" href="https://ai-yamato.east-cloud.jp/mm/" target="_blank" rel="noopener">
+              <span class="launch-thumb"><img src="./assets/images/card-oss-gennai.webp" width="1024" height="768" alt="源内OSS-AI" loading="lazy"></span>
+              <span class="launch-meta">
+                <span class="launch-eyebrow">会員登録済みの方</span>
+                <span class="launch-title">源内OSS-AI を開く</span>
+                <span class="launch-sub">行政実務のための35アプリ</span>
+              </span>
+              <span class="launch-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="launch-card launch-card--team" href="https://digital-supporter.net/mirai-ai/brain.htm" target="_blank" rel="noopener">
+              <span class="launch-thumb"><img src="./assets/images/card-team-seven.webp" width="1024" height="768" alt="源内チームAI" loading="lazy"></span>
+              <span class="launch-meta">
+                <span class="launch-eyebrow">会員登録済みの方</span>
+                <span class="launch-title">源内チームAI を開く</span>
+                <span class="launch-sub">AIを7人に魔改造したバージョン</span>
+              </span>
+              <span class="launch-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 陸：35の機能一覧（検索＆カテゴリ絞込対応） ============ -->
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji" aria-hidden="true">陸</div>
+          <div>
+            <p class="eyebrow">35 Applications</p>
+            <h2 class="sec-title">源内OSS-AI（自治体版）の35の機能</h2>
+            <p class="sec-lead">
+              源内OSS-AIは、デジタル庁提供のAIアプリを基盤に、自治体向けの行政実務支援、行政書類の自動審査、交付金申請支援、自治体サイト診断まで合計35のアプリを統合した生成AIプラットフォームです。地域の政策や構想を多視点で練りたい場合は、もうひとつの<a href="#two">源内チームAI</a>をご利用ください。
+            </p>
+          </div>
+        </div>
+
+        <div class="common-panel">
+          <h3>プラットフォーム共通機能</h3>
+          <p style="margin:0;font-size:0.92rem;color:var(--ink-muted)">源内AIには、各アプリを安全かつ使いやすく利用するための共通機能が備わっています。</p>
+          <div class="chips" id="common-features-root"></div>
+        </div>
+
+        <div class="apps-toolbar" role="region" aria-label="35アプリの開閉・絞り込み・検索">
+          <div class="apps-toolbar-top">
+            <div>
+              <p class="apps-toolbar-title">参拾五之機能・アプリ帳（全35アプリ）</p>
+              <p class="apps-toolbar-sub">縦に長くなるため初期状態では閉じています。下のボタン、またはカテゴリ・検索から開けます。</p>
+            </div>
+            <button
+              type="button"
+              class="btn btn-shu apps-toggle-btn"
+              id="apps-toggle-btn"
+              aria-expanded="false"
+              aria-controls="apps-collapsible"
+            >
+              全35機能の一覧を開く（＋）
+            </button>
+          </div>
+          <div class="apps-toolbar-row">
+            <div class="cat-tabs" id="cat-tabs-root" role="group" aria-label="カテゴリで絞り込む"></div>
+          </div>
+          <div class="apps-toolbar-row">
+            <div class="search-wrap">
+              <label for="app-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">35のアプリをキーワード検索</label>
+              <input
+                type="search"
+                id="app-search"
+                class="search-input"
+                placeholder="アプリ検索（答弁・生活保護・交付金）"
+              >
+            </div>
+            <span class="apps-status" id="apps-status" aria-live="polite">全35機能（閉じています）</span>
+          </div>
+        </div>
+
+        <div id="apps-collapsible" class="apps-collapsible" hidden>
+          <div id="apps-groups-root"></div>
+
+          <div class="apps-empty" id="apps-empty" hidden>
+            <p style="margin:0 0 12px;font-weight:700">条件に一致するアプリが見つかりませんでした。</p>
+            <button type="button" class="btn btn-outline-ink" id="apps-reset">絞り込みをリセットする</button>
+          </div>
+
+          <div class="mt-24 text-center" id="apps-close-bottom-wrap">
+            <button type="button" class="btn btn-outline-ink" id="apps-close-bottom">全35機能の一覧を閉じる（−）</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 漆：源内アプリと自治体AI標準データバンクの関係 ============ -->
+    <section class="section section--alt" id="databank-apps">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji" aria-hidden="true">漆</div>
+          <div>
+            <p class="eyebrow">Apps × Databank</p>
+            <h2 class="sec-title">源内アプリと自治体AI標準データバンクの関係</h2>
+            <p class="sec-lead">
+              源内OSS-AIのうち25アプリは、回答を作る前に<a href="https://digital-supporter.net/mirai-ai/mcp/" target="_blank" rel="noopener">自治体AI標準データバンク</a>（収録56資料のうち26資料を用途別に使い分け）から関係する白書・国の戦略・実務解説の原文を取り寄せ、末尾に資料名と原典リンクを表示します。
+            </p>
+          </div>
+        </div>
+
+        <div class="kb-flow" role="list">
+          <div class="kb-step" role="listitem">
+            <span class="kb-step-num">其ノ壱</span>
+            <strong>源内アプリに質問</strong>
+            <span>議会答弁・公文書・交付金申請書・学級通信など</span>
+          </div>
+          <div class="kb-arrow" aria-hidden="true">→</div>
+          <div class="kb-step kb-step--mcp" role="listitem">
+            <span class="kb-step-num">其ノ弐 · MCP</span>
+            <strong>自治体AI標準データバンク</strong>
+            <span>アプリごとに決めた資料から、関係する原文の抜粋を検索</span>
+          </div>
+          <div class="kb-arrow" aria-hidden="true">→</div>
+          <div class="kb-step" role="listitem">
+            <span class="kb-step-num">其ノ参</span>
+            <strong>根拠つきの回答</strong>
+            <span>原文をふまえて回答し、末尾に資料名と原典リンクを表示</span>
+          </div>
+        </div>
+
+        <div class="kb-stats">
+          <span class="kb-stat"><b>25</b>アプリが連携</span>
+          <span class="kb-stat"><b>26</b>資料を使い分け</span>
+          <span class="kb-stat"><b>56</b>資料がデータバンクに収録</span>
+        </div>
+
+        <div id="databank-apps-root"></div>
+
+        <div class="callout-box mt-24">
+          <h3>
+            <span class="seal-stamp seal-stamp--on-washi">例外</span>
+            データバンクを読み込まないアプリ
+          </h3>
+          <p>
+            一方、35機能一覧のうち行政書類の自動審査（機能21〜28）は提出書類と審査基準にもとづいて判定し、チャットや翻訳などの基本機能やe-Gov法令APIを使う法令AI Lawsyもデータバンクには連携していません。
+          </p>
+          <p class="caution-line">
+            ※ データバンクへ接続できなかった場合は回答末尾にその旨を表示してアプリ自身の知識だけで回答するため、資料名と原典は必ずご自身でもご確認ください。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 捌：今後の展開 & ヤマトくん比較 ============ -->
+    <section class="section" id="roadmap">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji" aria-hidden="true">捌</div>
+          <div>
+            <p class="eyebrow">Roadmap</p>
+            <h2 class="sec-title">今後の展開</h2>
+            <p class="sec-lead">
+              デジタル庁公式チャンネルによるガバメントAI「源内」の解説動画です。動画に出演しているデジタル庁の山口参事官を招いた研修と研究開発を踏まえ、日本DX地域創生応援団では今後、自治体ごとの導入支援と機能改善を本格化します。
+            </p>
+          </div>
+        </div>
+
+        <div class="video-frame video-fit">
+          <iframe loading="lazy" src="https://www.youtube.com/embed/cSv0cd5F1tw" title="【政府全職員を”AIエンジニア”に！？】行政の未来を切り拓く「ガバメントAI」とは【源内 解説】" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture" allowfullscreen></iframe>
+        </div>
+
+        <p class="sec-lead mt-24">日本DX地域創生応援団では、以下の4領域で自治体ごとの実装・運用サポートを進めます。</p>
+        <ol class="road-list">
+          <li>自治体ごとのサーバー・パスワードの設置</li>
+          <li>導入支援・研修サポート</li>
+          <li>各自治体ごとの議会議事録や計画書の学習などの機能改善</li>
+          <li>LGWAN回線版などでの利用サポート（別料金）</li>
+        </ol>
+
+        <h3 class="serif" style="font-size:1.3rem;margin:28px 0 8px;color:var(--ink)">ヤマトくんと源内AIの違い</h3>
+        <div class="compare-grid">
+          <div class="cmp-card cmp-card--yamato">
+            <h4>ヤマトくん</h4>
+            <p style="margin:0">日本DX地域創生応援団が自治体と民間トップエンジニアの知恵を結集して開発した「ヤマトくん」は、DXに力を入れる自治体向けの多機能メニューです。</p>
+          </div>
+          <div class="cmp-card cmp-card--gennai">
+            <h4>源内AI</h4>
+            <p style="margin:0">一方の源内AIは機能を絞った簡素な構成ですが、デジタル庁の無償公開コードにより開発費が0円のため、サーバー設置と導入支援・小規模カスタマイズだけで予算の限られる小規模自治体にも導入できます。</p>
+          </div>
+        </div>
+        <p class="sec-lead" style="margin-top:12px">自治体からの導入相談は、オリジナルの公式サイト経由で日本DX地域創生応援団へお問い合わせください。</p>
+      </div>
+    </section>
+
+    <!-- ============ 玖：法人会員 & ライセンス ============ -->
+    <section class="section section--alt" id="corporate">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji" aria-hidden="true">玖</div>
+          <div>
+            <p class="eyebrow">For corporate members &amp; MIT License</p>
+            <h2 class="sec-title">法人会員の皆様へ・デジタル庁が示したライセンス</h2>
+          </div>
+        </div>
+
+        <div class="corp-grid">
+          <div class="oss-diagram" aria-label="ガバメントAI源内をOSSとして公開するイメージ図">
+            <h3 class="oss-diagram-title">ガバメントAI源内をOSS（オープンソースソフトウェア）として公開するイメージ</h3>
+            <div class="oss-top-node">
+              <strong>デジタル庁「プロジェクト源内」</strong>
+              <p>
+                （1）源内のWebインターフェース部分のソースコードと構築手順<br>
+                （2）行政実務用RAGテンプレート（AWS）／LLMセルフデプロイ（Azure）／法令AI実装（Google Cloud）をGitHub公式リポジトリで無償OSS公開
+              </p>
+            </div>
+            <div class="oss-arrow-down">▼ 商用利用可能なライセンス（MIT）のもと無償公開 ▼</div>
+            <div class="oss-bottom-split">
+              <div class="oss-actor">
+                <h4>地方公共団体</h4>
+                <ul>
+                  <li>類似AI基盤の重複開発を防止し社会全体の開発コスト削減</li>
+                  <li>自由な改変・再利用で特定事業者への依存を抑制</li>
+                  <li>調達仕様書で「源内OSS」を指定し容易に調達可能</li>
+                </ul>
+              </div>
+              <div class="oss-exchange" aria-hidden="true">
+                <span>仕様書で「源内」を指定</span>
+                <div>⇄</div>
+                <small>源内に基づく<br>新サービスの提案</small>
+              </div>
+              <div class="oss-actor">
+                <h4>民間事業者</h4>
+                <ul>
+                  <li>「源内のOSS」を活用した新たなビジネス機会の創出</li>
+                  <li>独自のアイデア・技術を加えた多様なサービス提供</li>
+                  <li>スタートアップ含む民間投資を喚起しAI産業の裾野を拡大</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p style="margin:0;line-height:1.95">
+              政府資料には地方公共団体の調達仕様書で「源内」を指定する構想も示されており、日本DX地域創生応援団では今後の要望増加を見据えて法人会員向けのサポート研修を進めています。<br><br>
+              源内OSSに適用されているMITライセンスでは、複製・再配布、ソースコードの改変、ビジネスでの商用利用、別条件での有料販売を含むサブライセンスの4つが無償で認められています。
+            </p>
+          </div>
+        </div>
+
+        <div class="def-box mt-32">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+            <span class="seal-stamp seal-stamp--on-washi">MIT許諾</span>
+            <h3 class="serif" style="margin:0;font-size:1.22rem;color:var(--ink)">デジタル庁が示したライセンス ― 許諾されている権利</h3>
+          </div>
+          <p style="margin:0">このライセンスが適用されたソフトウェアに対して、以下の行為が<strong>無償</strong>で認められています。</p>
+          <div class="lic-grid">
+            <div class="lic-item">
+              <strong>複製・再配布</strong>
+              <span>コピーを作成し、他人に渡すこと。</span>
+            </div>
+            <div class="lic-item">
+              <strong>改変</strong>
+              <span>ソースコードを書き換えること。</span>
+            </div>
+            <div class="lic-item">
+              <strong>商用利用</strong>
+              <span>そのソフトウェアを販売したり、ビジネスに利用すること。</span>
+            </div>
+            <div class="lic-item">
+              <strong>サブライセンス</strong>
+              <span>別のライセンス条件で再配布すること（例えば、MITライセンスのコードを一部に使ったソフトを、有料で販売してもOKです）。</span>
+            </div>
+          </div>
+          <p style="margin:0;font-size:0.9rem">
+            Software: Licensed under the <a href="https://github.com/digital-go-jp/genai-ai-api/blob/main/LICENSE" target="_blank" rel="noopener">MIT License ↗</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 拾：FAQ ============ -->
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji" aria-hidden="true">拾</div>
+          <div>
+            <p class="eyebrow">FAQ</p>
+            <h2 class="sec-title">源内AIについて よくある質問</h2>
+          </div>
+        </div>
+
+        <div class="faq-list" id="faq-root"></div>
+
+        <div class="mt-32 text-center">
+          <a class="btn btn-shu btn-magnetic" href="https://digital-supporter.net/join/" target="_blank" rel="noopener">其ノ壱｜無料で利用登録する ↗</a>
+        </div>
+
+        <div class="mt-24">
+          <div class="launch-pair">
+            <a class="launch-card launch-card--light launch-card--oss" href="https://ai-yamato.east-cloud.jp/mm/" target="_blank" rel="noopener">
+              <span class="launch-thumb"><img src="./assets/images/card-oss-gennai.webp" width="1024" height="768" alt="源内OSS-AI" loading="lazy"></span>
+              <span class="launch-meta">
+                <span class="launch-eyebrow">其ノ弐 · 行政実務</span>
+                <span class="launch-title">源内OSS-AI</span>
+                <span class="launch-sub">行政実務のための35アプリ</span>
+              </span>
+              <span class="launch-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="launch-card launch-card--light launch-card--team" href="https://digital-supporter.net/mirai-ai/brain.htm" target="_blank" rel="noopener">
+              <span class="launch-thumb"><img src="./assets/images/card-team-seven.webp" width="1024" height="768" alt="源内チームAI" loading="lazy"></span>
+              <span class="launch-meta">
+                <span class="launch-eyebrow">其ノ弐 · 7人衆並列</span>
+                <span class="launch-title">源内チームAI</span>
+                <span class="launch-sub">AIを7人に魔改造したバージョン</span>
+              </span>
+              <span class="launch-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 非公式デモサイト作成者 & オリジナルへの謝辞 ============ -->
+    <section class="section section--alt" id="unofficial-credits">
+      <div class="wrap">
+        <div class="section-header">
+          <div class="chapter-kanji chapter-kanji--elekiter" aria-hidden="true">非</div>
+          <div>
+            <p class="eyebrow" style="color:#d61919">⚡ UNOFFICIAL DEMO CREATOR &amp; ACKNOWLEDGMENTS ⚡</p>
+            <h2 class="sec-title">この源内AI（全国950自治体版）の<span class="unofficial-mega-red">開発者とは無関係の非公式デモサイト</span>の作成者</h2>
+            <p class="sec-lead">
+              本ページは、源内AI（全国950自治体版）の公式開発者および運営団体とは一切関係のない<strong class="unofficial-inline-red">【非公式デモサイト】</strong>です。
+            </p>
+          </div>
+        </div>
+
+        <!-- エレキテル真紅放電：非公式アピール警告盤 -->
+        <div class="elekiter-alert-stage" role="note" aria-label="非公式デモサイト警告演出">
+          <canvas id="elekiter-unofficial-canvas" class="elekiter-alert-bg" aria-hidden="true"></canvas>
+          <div class="elekiter-alert-overlay">
+            <span class="elekiter-alert-stamp"><span class="spark-bolt" aria-hidden="true">⚡</span>エレキテル通電警告・非公式<span class="spark-bolt" aria-hidden="true">⚡</span></span>
+            <p class="elekiter-alert-headline">ここは<strong>非公式デモサイト</strong>です！公式開発者・運営団体とは一切関係ありません</p>
+            <p class="elekiter-alert-sub">本ページのビジュアル・実装・ユーモア演出はすべて <strong>RNA4219 × Gemini 4 Neon High</strong>（画像：<code>moss_image</code>）による非公式リデザイン試作です。公式サービスのご利用は必ずオリジナル公式サイトへ！</p>
+          </div>
+        </div>
+
+        <div class="creator-card">
+          <figure class="creator-emblem" style="margin:0">
+            <img src="./assets/images/creator-emblem.webp" width="768" height="768" alt="江戸のエレキテルと現代AIプリズムを融合した非公式デモ制作エンブレム（moss_image生成）" loading="lazy">
+          </figure>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+              <span class="seal-stamp seal-stamp--on-washi">非公式デモ制作</span>
+              <span class="mono" style="font-size:0.76rem;color:var(--asagi)">UNOFFICIAL REDESIGN PROTOTYPE</span>
+            </div>
+
+            <div class="creator-pair">
+              <div class="creator-person">
+                <h3><a href="https://github.com/RNA4219" target="_blank" rel="noopener">RNA4219（GitHub） ↗</a></h3>
+                <p>企画・ディレクション・フロントエンド設計資産（<code>anything-frontend-product-design</code> / <code>anything-frontend-art-direction</code> / <code>motion-atlas</code> / <code>tsuzuri</code>）の提供。</p>
+              </div>
+              <div class="creator-person">
+                <h3>Gemini 4 Neon High</h3>
+                <p>情報設計・江戸×デジタルのアートディレクション・フロントエンド実装・Motion Atlas統合・<code>moss_image</code> によるビジュアル生成を担当。</p>
+              </div>
+            </div>
+
+            <p style="margin:0;font-size:0.88rem;line-height:1.8;color:var(--ink-muted)">
+              <strong>使用技術・生成基盤：</strong>
+              制作はRNA4219（GitHub）とGemini 4 Neon Highが担当し、情報設計・意匠・モーション・文章推敲に
+              <a href="https://github.com/RNA4219/anything-frontend-product-design" target="_blank" rel="noopener">anything-frontend-product-design</a> ／
+              <a href="https://github.com/RNA4219/anything-frontend-art-direction" target="_blank" rel="noopener">anything-frontend-art-direction</a> ／
+              <a href="https://github.com/RNA4219/motion-atlas" target="_blank" rel="noopener">motion-atlas (MIT)</a> ／
+              <code>tsuzuri</code>（＋<code>yomiyasu</code>）を活用しています。<br>
+              掲載しているイラスト5点（ヒーロー、源内OSS-AI、源内チームAI、標準データバンク図、制作エンブレム）は、すべて <strong><code>moss_image</code></strong>（<code>moss_image_sft_int8_convrot</code>）で新規生成しました。
+            </p>
+          </div>
+        </div>
+
+        <!-- オリジナルサイトへのリンクと謝辞 -->
+        <div class="ack-panel">
+          <h3>オリジナルサイトへのリンクと謝辞</h3>
+          <p style="margin:0 0 10px;line-height:1.9">
+            ガバメントAI「源内」を無償OSS公開した<strong>デジタル庁</strong>、自治体版の運営・開発を牽引する<strong>一般社団法人 日本DX地域創生応援団</strong>、開発者の<strong>村井宗明氏</strong>・<strong>池田元気氏（株式会社0ai）</strong>、サーバー構築を担う<strong>EastCloud株式会社</strong>および自治体AI研究会の皆様に、心より御礼申し上げます。
+          </p>
+          <p style="margin:10px 0 0;font-size:0.86rem;color:var(--ink-muted)">
+            ※ なお、誤認を防ぐため公式事務局のお問い合わせ窓口は本ページに掲載していませんので、実際の利用登録や最新情報の確認は必ずオリジナルの公式サイト（digital-supporter.net/genai2/）をご利用ください。本非公式デモサイトに関するお問い合わせを公式運営団体および原開発者の皆様へお送りになることはお控えください。
+          </p>
+          <div class="ack-links">
+            <a class="btn btn-shu" href="https://digital-supporter.net/genai2/" target="_blank" rel="noopener">オリジナル公式サイトを開く ↗</a>
+            <a class="btn btn-outline-ink" href="https://digital-supporter.net/" target="_blank" rel="noopener">一般社団法人 日本DX地域創生応援団 ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ フッター ============ -->
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-links">
+        <a href="https://digital-supporter.net/genai2/" target="_blank" rel="noopener">オリジナルサイト ↗</a>
+        <a href="https://digital-supporter.net/join/" target="_blank" rel="noopener">利用登録 ↗</a>
+        <a href="#two">2つの源内AI</a>
+        <a href="#features">源内OSS-AIの機能（35アプリ）</a>
+        <a href="https://digital-supporter.net/mirai-ai/brain.htm" target="_blank" rel="noopener">源内チームAI ↗</a>
+        <a href="#faq">よくある質問</a>
+        <a href="https://digital-supporter.net/mirai-ai/mcp/" target="_blank" rel="noopener">自治体AI用 ナレッジMCP ↗</a>
+        <a href="#unofficial-credits">非公式制作・謝辞</a>
+      </div>
+
+      <div class="footer-meta">
+        <p style="margin:0">
+          ガバメントAI源内（AI源内）を無料で活用｜全国約950自治体・職員17,500人が利用中<br>
+          源内OSS-AI（行政実務の35アプリ）と 源内チームAI（7人のAIエージェント）を並列で提供
+        </p>
+        <p style="margin:8px 0 0;opacity:0.75">
+          オリジナル運営：一般社団法人 日本DX地域創生応援団（旧 デジタル田園都市国家構想 応援団） ／ ソース基盤：デジタル庁 ガバメントAI「源内」OSS (MIT License)
+        </p>
+      </div>
+
+      <div class="footer-disclaimer footer-disclaimer--elekiter">
+        <strong class="footer-red-flash"><span class="spark-bolt" aria-hidden="true">⚡</span>【非公式デモサイト明記・公式とは一切無関係】<span class="spark-bolt" aria-hidden="true">⚡</span></strong>
+        本サイトは <a href="https://github.com/RNA4219" target="_blank" rel="noopener">RNA4219</a> と <strong>Gemini 4 Neon High</strong> によって制作された非公式のリデザインデモであり、一般社団法人 日本DX地域創生応援団・デジタル庁・源内AI公式開発者とは一切関係ありません。掲載イラストは <strong><code>moss_image</code></strong> により生成し、非公式エレキテル警告盤には <a href="https://github.com/RNA4219/motion-atlas" target="_blank" rel="noopener">Motion Atlas</a>（MIT License）を組み込んでいます。公式サービスのご利用は <a href="https://digital-supporter.net/genai2/" target="_blank" rel="noopener">https://digital-supporter.net/genai2/</a> をご覧ください。
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./assets/js/app.js"></script>
+</body>
+</html>

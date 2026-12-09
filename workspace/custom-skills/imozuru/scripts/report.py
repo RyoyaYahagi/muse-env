@@ -70,21 +70,21 @@ def norm(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-def _window(src_dir: Path, q: dict):
-    """引用が指す原文の窓（照合範囲の文字列の候補・原文の行・first・last）を返す。指し示しが不正なら None。"""
+def verify(src_dir: Path, q: dict) -> tuple[bool, list[str], int, int]:
+    """抜き書きが原文の指定の行（前後2行の余裕つき）にそのまま在るか。前後の文脈も返す。"""
     relative = Path(q["file"])
     if relative.is_absolute() or PureWindowsPath(q["file"]).is_absolute() or ".." in relative.parts:
-        return None
+        return False, [], 0, 0
     try:
         root = src_dir.resolve()
         topic = src_dir.parent.resolve()
         path = (src_dir / relative).resolve()
     except (OSError, RuntimeError, ValueError):
-        return None
+        return False, [], 0, 0
     if root == topic or not root.is_relative_to(topic):
-        return None
+        return False, [], 0, 0
     if not path.is_relative_to(root) or not path.is_file():
-        return None
+        return False, [], 0, 0
     # splitlines() はページ区切り（\f）も改行に数え、grep・sed と行番号がずれる。改行だけで数える
     lines = path.read_text(encoding="utf-8", errors="replace").split("\n")
     # 0 や負の行・end が line より前の指定は、前後2行の余裕で原文の頭に寄せると通ってしまい、
@@ -93,7 +93,7 @@ def _window(src_dir: Path, q: dict):
     first = q["line"]
     last = first if q.get("end") is None else q["end"]
     if not all(type(n) is int for n in (first, last)) or not 1 <= first <= last <= len(lines):
-        return None
+        return False, [], 0, 0
     start = max(1, first - 2)
     end = min(len(lines), last + 2)
     # ここから先は、検査を通った first・last だけを使う
@@ -109,125 +109,29 @@ def _window(src_dir: Path, q: dict):
     regions = [norm(" ".join(window))]
     if path.suffix.lower() == ".md":
         regions.append(norm("\n".join(window)))
-    return regions, lines, first, last
-
-
-def verify(src_dir: Path, q: dict) -> tuple[bool, list[str], int, int]:
-    """抜き書きが原文の指定の行（前後2行の余裕つき）にそのまま在るか。前後の文脈も返す。"""
-    w = _window(src_dir, q)
-    if w is None:
-        return False, [], 0, 0
-    regions, lines, first, last = w
     # 2段組の PDF は左右の段が1行に混ざり、何行かにまたがる文はそのままでは照合できない
     # （Yoshida 2008 で起きた）。抜き書きを「…」で区切れば、区切りごとに順に照らす。
     # 区切りはページにも「…」として残るので、省いたことが読む人に見える。
     pieces = [norm(p) for p in q["text"].split("…") if norm(p)]
     ok = bool(pieces) and any(_in_order(pieces, region) for region in regions)
-    c0 = max(1, first - CONTEXT_LINES)
+    c0 = max(1, q["line"] - CONTEXT_LINES)
     c1 = min(len(lines), last + CONTEXT_LINES)
     return ok, lines[c0 - 1:c1], c0, c1
-
-
-# 数と英単語の途中切りを見分けるための字の集合。漢字・仮名は含めない（和文の引用は語の途中から始まるのが普通）
-DIGITS = "0123456789０-９"
-ALNUM = DIGITS + "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZＡ-Ｚａ-ｚ"
-
-
-def _cut_start(region: str, at: int, piece: str) -> bool:
-    """piece の region[at] での一致が、数や英単語の途中切りでないか（開始側）。
-    原文「12.5%」から「2.5%」を切り出すと部分文字列としては一致してしまうため、
-    数の並びの途中・小数点や桁区切りの直後・英単語の途中から始まる一致は引用として認めない"""
-    if at <= 0 or not piece:
-        return False
-    prev, first = region[at - 1], piece[0]
-    if first in DIGITS and (prev in DIGITS or prev in ".．,"):
-        return True
-    if first in ".．" and prev in DIGITS:
-        return True
-    return first in ALNUM and prev in ALNUM
-
-
-def _cut_end(region: str, at: int, piece: str) -> bool:
-    """piece の一致が、数や英単語の途中切りでないか（終了側）。原文「12.5」の「12」など"""
-    end = at + len(piece)
-    if not piece or end >= len(region):
-        return False
-    last, nxt = piece[-1], region[end]
-    if last in DIGITS and nxt in DIGITS:
-        return True
-    if last in DIGITS and nxt in ".．," and end + 1 < len(region) and region[end + 1] in DIGITS:
-        return True
-    return last in ALNUM and nxt in ALNUM
-
-
-def _match_spans(pieces: list[str], region: str) -> list[tuple[int, int]] | None:
-    """区切りがどれも前の区切りより後ろに region の中で現れるかを確かめ、一致位置の並びを返す。合わなければ None。
-    数で始まる区切りは負号の直後の位置では数えず、数・英数字の途中切りの位置も数えない"""
-    signed = [bool(SIGNED_NUMBER.match(p)) for p in pieces]
-    spans, pos = [], 0
-    for piece, number in zip(pieces, signed):
-        at = region.find(piece, pos)
-        while at >= 0 and ((number and _after_minus(region, at))
-                           or _cut_start(region, at, piece) or _cut_end(region, at, piece)):
-            at = region.find(piece, at + 1)
-        if at < 0:
-            return None
-        spans.append((at, at + len(piece)))
-        pos = at + len(piece)
-    return spans
 
 
 def _in_order(pieces: list[str], region: str) -> bool:
     """区切りがどれも、前の区切りより後ろに region の中で現れるか。
     数で始まる区切りは、負号の直後の位置では数えない（「- 5 mg」の中の「5 mg」を通さない・#19）"""
-    return _match_spans(pieces, region) is not None
-
-
-# 引用の直後にこれらがあると、引用した前半だけでは意味が反転・限定されかねない（文末否定・逆接）。
-# 意味までは機械で判定できないため、弾かずに「要目視」の警告として出す
-NEG_AFTER = ("ではない", "じゃない", "とは限らない", "わけではない", "ありません", "なかっ", "ただし", "しかし", "ものの")
-NEG_AFTER_RE = re.compile(r"ない(?=[。．、,）」』\s]|$)")
-SPAN_WARN_LINES = 15  # これより広い範囲の引用は、… で遠距離をつないでいないか目視で確かめる
-PIECE_MIN_CHARS = 3  # これより短い断片は、短すぎて別の場所にも一致し得る
-
-
-def quote_warnings(src_dir: Path, q: dict) -> list[str]:
-    """照合は通っても意味が反転・欠落し得る引用への「要目視」警告（生成は止めない）。
-    範囲が広い・断片が短い・引用の直後に否定や逆接がある、の3つを見る。"""
-    w = _window(src_dir, q)
-    if w is None:
-        return []
-    regions, _lines, first, last = w
-    warns = []
-    if last - first + 1 > SPAN_WARN_LINES:
-        warns.append(f"引用範囲が {last - first + 1} 行と広い（… で遠距離をつないでいないか目視確認）")
-    pieces = [norm(p) for p in q["text"].split("…") if norm(p)]
-    for p in pieces:
-        if len(p) < PIECE_MIN_CHARS:
-            warns.append(f"断片「{p}」が {len(p)} 字と短い（短い断片は別の場所にも一致し得る）")
-    for region in regions:
-        spans = _match_spans(pieces, region) if pieces else None
-        if spans:
-            # 一致位置の直後を見る。同じ断片が窓の別の場所にもある場合はそちらの直後も見る
-            # （指定行と実際の一致位置がずれることがあるため）
-            tails = [region[spans[-1][1]:spans[-1][1] + 15]]
-            at = region.find(pieces[-1])
-            while at >= 0:
-                tails.append(region[at + len(pieces[-1]):at + len(pieces[-1]) + 15])
-                at = region.find(pieces[-1], at + 1)
-            hit = None
-            for tail in tails:
-                # 文末（。）より先は別の文なので見ない。切り落としは同じ文の中で起きる
-                tail = re.split(r"[。．]", tail, maxsplit=1)[0]
-                hit = next((x for x in NEG_AFTER if x in tail), None)
-                if hit is None and NEG_AFTER_RE.search(tail):
-                    hit = "ない"
-                if hit:
-                    break
-            if hit:
-                warns.append(f"引用の直後に「{hit}」がある（文末否定・逆接の切り落としの疑い）")
-            break
-    return warns
+    signed = [bool(SIGNED_NUMBER.match(p)) for p in pieces]
+    pos = 0
+    for piece, number in zip(pieces, signed):
+        at = region.find(piece, pos)
+        while at >= 0 and number and _after_minus(region, at):
+            at = region.find(piece, at + 1)
+        if at < 0:
+            return False
+        pos = at + len(piece)
+    return True
 
 
 def _after_minus(region: str, at: int) -> bool:
@@ -467,10 +371,7 @@ def main() -> int:
 
     bad, rendered, signed_bad = [], {}, False
     groups = [("claims", c) for c in data["claims"]] + [("dis", d) for d in data.get("disagreements", [])]
-    for kind, g in groups:
-        # 「根拠あり」と言いながら引用が1件も無い論点は、照合する対象が無いまま通ってしまう
-        if kind == "claims" and OLD_STATUS.get(g.get("status"), g.get("status")) == "根拠あり" and not g.get("quotes"):
-            bad.append(f"論点「{str(g.get('claim', ''))[:30]}」: 状態が「根拠あり」なのに引用が無い")
+    for _, g in groups:
         for q in g.get("quotes", []):
             ok, ctx, c0, _ = verify(src, q)
             if not ok:
@@ -485,11 +386,6 @@ def main() -> int:
         return 1
     total = sum(len(g.get("quotes", [])) for _, g in groups)
     print(f"照合 OK: 抜き書き {total} 件がすべて原文のとおり")
-    warns = [f"{q['file']}:{q['line']} 「{q['text'][:30]}」: {w}"
-             for _, g in groups for q in g.get("quotes", []) for w in quote_warnings(src, q)]
-    if warns:
-        print("要目視の警告（照合は通過。意味の反転・欠落が無いか目で確認）:")
-        print("\n".join("  " + w for w in warns))
     if check_only:
         return 0
 

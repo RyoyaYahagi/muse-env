@@ -1,0 +1,59 @@
+{
+  "branch": "campaign/A-product-ia-r04-20261123",
+  "checkpoints": [
+    {
+      "round": "R01",
+      "local_commit": "4132d1aefed2a278bb1e168bfb308928eca00a03",
+      "published_commit": "453fbca892fd305fa2589bd9e1132b9718c74739",
+      "tree": "6675fbac8fa14c4fa9521adb9564c606c0fa5f28",
+      "tree_identity_verified": true,
+      "method": "GitHub Git-data API after git HTTPS push had no credentials"
+    },
+    {
+      "round": "R02",
+      "local_commit": "c1233c666202a0bd254b42cfc84a5ea0952a3802",
+      "published_commit": "e8c59931e7005f0a4dc52c84949c62dd1eefe2c4",
+      "tree": "3c7418f931313d5ec833d1f833b91845527cac4b",
+      "tree_identity_verified": true,
+      "method": "GitHub Git-data API with expected branch head"
+    },
+    {
+      "round": "R03",
+      "local_commit": "0247c941f6e639e796b93e08f87fee0e54ed08b4",
+      "remote_commit": "9e14fbaa1d7b0c3d00ddf3a4b208a21300f0d337",
+      "tree": "fca9fd598e8f222a87638d8cd6a7a157bf2f6918",
+      "method": "Connector tree/commit with expected-head ref update; local and remote tree equality verified",
+      "at": "2026-11-23T08:28:08.584322+00:00"
+    },
+    {
+      "round": "R04",
+      "local_commit": "ebe658e3ed919ba3cbd7d43681b671ec51f03b3f",
+      "remote_commit": "03d7aa6cd33d8b2401e2162c5446320f23603e41",
+      "tree": "28edf07687cb0506ec0f04e47c025c2337741f4d",
+      "integration_base": "4333d097b5699528b5554434b494d8079126ba0f",
+      "pr": "https://github.com/RNA4219/anything-frontend-product-design/pull/3",
+      "method": "Scoped Git-data API tree/commit/ref lease on the recreated repository root; tree equality verified",
+      "at": "2026-11-23T09:46:59.037571+00:00"
+    }
+  ],
+  "automatic_merge": false,
+  "previous_pr": {
+    "url": "https://github.com/RNA4219/anything-frontend-product-design/pull/6",
+    "state": "merged by concurrent work; not by this session",
+    "current_availability": "404 after remote repository state changed"
+  },
+  "integration_base": "4333d097b5699528b5554434b494d8079126ba0f",
+  "draft_pr": "https://github.com/RNA4219/anything-frontend-product-design/pull/3",
+  "status": "DRAFT_OPEN",
+  "follow_up_attempt": {
+    "branch": "campaign/A-product-ia-r04-20261123",
+    "integration_base": "4333d097b5699528b5554434b494d8079126ba0f",
+    "local_reviewed_commit": "ee4ed8de5c7e74f207c5f723aab99d5b39ff299c",
+    "remote_validation": "rounds/R04/remote-validation.json",
+    "remote_commit": "03d7aa6cd33d8b2401e2162c5446320f23603e41",
+    "pr": "https://github.com/RNA4219/anything-frontend-product-design/pull/3",
+    "remote_recovery": "rounds/R04/remote-recovery.json",
+    "tree_identity_verified": true
+  },
+  "previous_integration_base": "8b4d23426ffb71af82e924803f32ca59d80f3662"
+}

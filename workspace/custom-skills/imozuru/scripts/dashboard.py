@@ -16,8 +16,6 @@
                        原文（sources/）は写さない。スマホで見るためにどこかへ載せる束で、入れたファイルの一覧を出す
         --serve [PORT] … ページと文書を 127.0.0.1:PORT（既定 8765）で配る。読み取り専用で、合言葉つきの URL を出す。
                        合言葉は IMOZURU_SERVE_TOKEN で固定できる（スマホのブックマークを保つため）
-                       127.0.0.1 と localhost 以外の Host で開く場合は、許可する Host を
-                       IMOZURU_SERVE_HOSTS（カンマ区切り）で明示する
 """
 
 import base64
@@ -318,7 +316,8 @@ def hud_css(scheme: str) -> str:
 
 
 # 文書だけを1枚のページとして開いたとき（窓口の ?print=1）に、文の根拠と問いの答えを開いて印刷の画面を出す。
-# 枠（iframe）の文書の印刷では画面全体が刷られ、一覧やボタンが付いて文書が1ページ目で切れることがある。書体が届いてから刷り、
+# iPhone の Safari は、枠（iframe）の文書の印刷を頼んでも画面全体を刷り、一覧やボタンが付いて文書は1ページ目で切れた
+# （2026-10-25 かしぇ「pdf印刷の時　文字以外の余計な要素がついてくる」）。書体が届いてから刷り、
 # 読み込み直しで二度刷らないよう URL から ?print=1 を外す
 PRINT_NOW_JS = ("(function(){function go(){document.querySelectorAll('details.s:not([open]),details.ans:not([open])').forEach(function(d){d.open=true});"
                 "try{history.replaceState(null,'',location.pathname)}catch(x){}setTimeout(function(){window.print()},250)}"
@@ -367,7 +366,7 @@ def with_back(name: str, data: bytes, slug: str, hud: bool = True, print_now: bo
 def make_handler(root: Path, runs: list[dict], token: str):
     """ページと文書だけを返す読み取り専用の窓口。返す先は collect() の文書の一覧に在るものに限る＝
     パスを組み立てて開かないので、sources/ や置き場の外へは届かない。
-    合言葉は最初に ?k= で受け取り、以後は cookie で通す"""
+    合言葉は最初に ?k= で受け取り、以後は cookie で通す（Tailscale の外へ出す道具で開いたときの最後の鍵）"""
     import secrets
     from http.server import BaseHTTPRequestHandler
     from urllib.parse import parse_qs, unquote
@@ -377,23 +376,24 @@ def make_handler(root: Path, runs: list[dict], token: str):
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            # DNS rebinding で敵のドメインを 127.0.0.1 に向けさせない。鍵があっても、ブラウザの入口を Host で制限する（2026-10-22 脆弱性レビュー）
+            # DNS rebinding で敵のドメインを 127.0.0.1 に向けさせない。鍵があっても、cookie を持つブラウザの入口を制限する（2026-10-22 脆弱性レビュー）
             host = self.headers.get("Host", "").lower()
             if not (re.fullmatch(r"[a-z0-9_.-]+(?::[0-9]+)?", host) and (
                     host in (f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}")
+                    or host.partition(":")[0].endswith(".ts.net")
                     or host in extra_hosts or host.partition(":")[0] in extra_hosts)):
                 return self.reply(403, "text/plain; charset=utf-8", "許可されていない Host".encode())
             path, _, query = self.path.partition("?")
             # 日本語名も一覧と照合できるよう復号する。復号した文字列からファイルを開かない（2026-10-22 脆弱性レビュー）
             path = unquote(path)
-            # ホーム画面のアイコンは合言葉なしで返す。アイコンを取りに来る取得には合言葉が付かないことがある。
+            # ホーム画面のアイコンは合言葉なしで返す。iPhone はアイコンを取りに来るときに cookie を送らないことがある。
             # 中身はロゴの紋だけで、調査の中身は含まない
             if path in ("/apple-touch-icon.png", "/apple-touch-icon-precomposed.png") and ICON.is_file():
                 return self.reply(200, "image/png", ICON.read_bytes())
-            # アプリとして入れたときのアイコンも同じ。ブラウザは入れるときに合言葉を付けずに取りに来ることがある
+            # アプリとして入れたときのアイコンも同じ。ブラウザは入れるときに cookie を付けずに取りに来ることがある
             if path in APP_ICONS and APP_ICONS[path].is_file():
                 return self.reply(200, "image/png", APP_ICONS[path].read_bytes())
-            # service worker も合言葉なしで返す。ホーム画面のアプリからの更新の取得には合言葉が付かないことがある。
+            # service worker も合言葉なしで返す。ホーム画面のアプリは cookie を分けて持ち、更新の取得に合言葉が付かないことがある。
             # 中身は代わりの画面とその仕組みだけで、調査の題・中身・合言葉は含まない（sw_js）
             if path == "/sw.js":
                 return self.reply(200, "text/javascript; charset=utf-8", sw)
@@ -441,9 +441,9 @@ def make_handler(root: Path, runs: list[dict], token: str):
 def manifest(token: str) -> dict:
     """アプリとして入れるための指定（2026-10-25 かしぇ「アプリとしてインストール推奨をもっと押し出したい（ＰＣも）」）。
     合言葉を持つ相手にだけ返し（窓口の合言葉の確認を通ったあと）、起動の URL に合言葉を入れる。
-    ホーム画面のアプリは合言葉を引き継げないので、合言葉の無い URL から起動すると開けない。
+    iPhone のホーム画面のアプリは Safari と cookie を分けて持つので、合言葉の無い URL から起動すると開けない。
     id は合言葉を含まない / にして、合言葉を変えても同じアプリとして扱われるようにする。
-    theme_color は置かない。見た目の指定を足したとき、ホーム画面から開くと下に帯が出た"""
+    theme_color は置かない。iPhone で見た目の指定を足したとき、ホーム画面から開くと下に帯が出た（2026-10-22・render の注記）"""
     bg = palette.hex_of(palette.SWATCH[palette.DASH["side-bg"]])
     return {"name": "imozuru 調査記録", "short_name": "imozuru", "id": "/", "start_url": f"/?k={token}" if token else "/",
             "scope": "/", "display": "standalone", "lang": "ja", "background_color": bg,
@@ -452,7 +452,7 @@ def manifest(token: str) -> dict:
 
 
 def serve(root: Path, runs: list[dict], port: int) -> int:
-    """自分の PC の中（127.0.0.1）だけで開く。
+    """自分の PC の中（127.0.0.1）だけで開く。スマホへは Tailscale serve などで中継する。
     開くたびに置き場を読み直すので、調べものが増えても立て直さなくてよい"""
     import secrets
     from http.server import ThreadingHTTPServer
@@ -464,7 +464,7 @@ def serve(root: Path, runs: list[dict], port: int) -> int:
     token = token if token is not None else secrets.token_urlsafe(16)
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler(root, runs, token))
     print(f"→ http://127.0.0.1:{port}/?k={token}", flush=True)
-    print("この PC の中だけで開いている。スマホから開く手順はページ内の「手順」にあります。止めるときは Ctrl+C", flush=True)
+    print("この PC の中だけで開いている。スマホへは Tailscale serve で中継する（SKILL.md）。止めるときは Ctrl+C", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
@@ -650,8 +650,8 @@ def cork_svg() -> str:
     光だけで凹凸を出すと、しわの寄った革か紙に見えた。コルクは明るさの違う粒がまだらに詰まり、小さな穴が点々とあるので、
     粗いノイズ（.16）を段に切って粒の明暗にし、細かいノイズ（.75）のまれな値だけを暗い穴にする。粒には弱い光で凹凸を足す。
     光の向きは札の影と揃えて左上（azimuth 235）。出力は黒の透けだけで、地の色は palette の cork が決める。
-    はじめは灰色の絵を background-blend-mode で地に掛け合わせたが、一部のブラウザでは掛け合わせが効かず、
-    灰色がそのまま乗って地が白っぽく見えた。透けの絵を普通に重ねれば、掛け合わせに頼らずに済む"""
+    はじめは灰色の絵を background-blend-mode で地に掛け合わせたが、iPhone の Safari では掛け合わせが効かず、
+    灰色がそのまま乗って地が白っぽく見えた（2026-10-22 かしぇ）。透けの絵を普通に重ねれば、掛け合わせに頼らずに済む"""
     gray ="1 0 0 0 0  1 0 0 0 0  1 0 0 0 0  0 0 0 0 1"
 
     def steps(values):
@@ -832,8 +832,8 @@ td.lbl{overflow-wrap:anywhere}
 .topic{scroll-margin-top:100vh}
 .topic:target{display:block}
 main:has(.topic:target) .home{display:none}
-/* スクリプトが動くとき（body.js）は、出す札を # ではなく印（.on）で決める。札を切り替えるときに
-   一瞬ホームが映ることがあった。# の書き換えの途中で、どの札も :target でないコマが描かれたと見ている。
+/* スクリプトが動くとき（body.js）は、出す札を # ではなく印（.on）で決める。iPhone の録画で、札を切り替えるときに
+   一瞬ホームが映った（2026-10-22 かしぇ）。# の書き換えの途中で、どの札も :target でないコマが描かれたと見ている。
    印は # の書き換えと同じ処理の中で付け替えるので、札の無いコマが描かれない。スクリプトが動かないときは # のまま */
 body.js .topic:target{display:none}
 body.js .topic.on{display:block}
@@ -859,7 +859,7 @@ body.dragging .dochud{transition:none}
   height:calc(100% - max(10px,env(safe-area-inset-top,0px)) - 51px)}}
 @media (min-width:761px){body.doc main{padding:0;height:100vh;overflow:hidden}body.doc .view{max-width:none}.docview iframe{height:100vh}}
 /* 文書の待ちと失敗の札（2026-10-25 かしぇ「詳細レポートとかで白い画面になるときに　読み込み中なのか　それとも鯖が立ってないのか判別つかない」）。
-   止まったサーバーの手前の中継は 502 を中身なしで返し、枠は読み込み中と同じく白いままだった。
+   止まったサーバーの手前の Tailscale は 502 を中身なしで返し、枠は読み込み中と同じく白いままだった。
    枠の真ん中に詳細の札と同じ象牙の紙を1枚置き、待ちの文と、失敗したら理由と次の行動を出す。待ちと失敗の間は枠を透かし、
    前の文書や白い失敗の画面を見せない。札の位置は枠と同じで、スマホは頭の帯の下から（上の .docview iframe と同じ式） */
 .docview iframe{transition:opacity .2s}
@@ -925,10 +925,10 @@ footer{color:var(--sub);font-size:.78rem;margin-top:48px;border-top:1px solid va
   padding:max(10px,env(safe-area-inset-top,0px)) 68px 10px max(16px,env(safe-area-inset-left,0px))}
  /* 文書はスクロールさせず、本体を画面いっぱいの箱にして中でスクロールさせる（2026-10-22 レビュー: 両者の推奨）。
     前は文書のスクロールのまま、開くたびに body を固定し直し、ページの高さの本体を画面の座標で切り抜いていた。
-    閉じた直後の約0.3秒、本体と一覧の上半分が描かれず黒く見えることがあった。
+    iPhone の Safari で、閉じた直後の約0.3秒、本体と一覧の上半分が描かれず黒く見えた（ops/reviews/2026-10-22-imozuru-dash-mobile-pane.md）。
     箱にすると、開閉でスクロール位置に触れず、角丸も箱の border-radius で切れる。代わりに Safari のツールバーはスクロールで縮まない。
     開いている間のスクロールは、本体を覆う暗い面（touch-action:none）が受け止める */
- /* 文書がずれる余地を残さない。一部のモバイルブラウザでは body の overflow:hidden で指のスクロールが止まらないことがあり、
+ /* 文書がずれる余地を残さない。iPhone の Safari は body の overflow:hidden では指のスクロールを止めず、
     外枠（.layout）の min-height（100vh はツールバーを畳んだ大きいほうの高さ）が見えている範囲より長いぶん、ページ全体が上へずれて
     ロゴが切れ、下にコルクの帯が出た（2026-10-22 かしぇの実機スクショ）。body は開閉にかかわらず常に画面へ固定し、バウンドも止める */
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -1003,7 +1003,7 @@ footer{color:var(--sub);font-size:.78rem;margin-top:48px;border-top:1px solid va
 .brand{position:absolute;top:0;left:0;right:0;height:var(--brand-h);z-index:2;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;padding:18px 18px 0}
 /* ロゴの帯の下端のぼかしと薄れは外した。一覧がスクロールしていた頃、ロゴの下へ流れ込む項目を薄く見せるためのものだった。
    ページ送りになって項目はロゴの下へ入らなくなり、薄れだけが一覧の先頭に影のようにかかった（2026-10-22 かしぇ「不要な影が一覧の先頭にかかってる」） */
-/* 一覧の検索。打つたびに一覧を絞る。モバイルブラウザは 16px 未満の入力欄に触れると画面を拡大することがあるので、スマホでは 16px にする */
+/* 一覧の検索。打つたびに一覧を絞る。iPhone は 16px 未満の入力欄に触れると画面を拡大するので、スマホでは 16px にする */
 .find{position:relative;display:flex;align-items:center;align-self:stretch;margin-top:12px;pointer-events:auto}
 .find .lens{position:absolute;left:11px;color:var(--sub);pointer-events:none}
 .find input{width:100%;height:38px;margin:0;padding:0 34px;border:1px solid var(--line);border-radius:8px;
@@ -1078,9 +1078,9 @@ body.collapsed .brand{visibility:hidden}
 .side-in{position:relative;height:100%}
 /* ホーム画面から開いたとき（body.app・スクリプトが付ける）だけの指定。ブラウザで開いたときの見た目は変えない
    （2026-10-22 かしぇ「ブラウザで開いたときの見た目には影響しなくてほしくて」）。
-   判定は display-mode の媒体指定ではなく navigator.standalone で行う。一部の端末では display-mode:standalone が当たらなかった */
+   判定は display-mode の媒体指定ではなく navigator.standalone で行う。iPhone の実機で display-mode:standalone が当たらなかった（同日のスクショ） */
 @media (max-width:760px){
- /* 一覧を時刻の帯の下へ沈んだ板に見せる。左端と上端は画面の端に付けたまま、左上をおよそ半径 47px（スマホの画面の角と同じくらい）に丸め、
+ /* 一覧を時刻の帯の下へ沈んだ板に見せる。左端と上端は画面の端に付けたまま、左上をおよそ半径 47px（iPhone の画面の角と同じくらい）に丸め、
     左と上の内側に、ほんの少しだけぼかした影を落とす（かしぇ「左上を角丸に」「沈み込むような段差」「左のラインってのはあくまで左端に接地」
     「しずみこみはハードな影で描写するのみ」「ほんのちょっとだけぼかしいれて」）。
     角の外にはページの地が見えるので、本体の頭の帯と同じ色にする（かしぇ「左上に出てるコルクは本体画面のヘッダーの色にする」）。
@@ -1228,7 +1228,7 @@ dialog.dlg::backdrop{background:color-mix(in oklch,var(--umbra) 55%,transparent)
 .chips span{display:block;min-width:44px;min-height:36px;padding:6px 14px;text-align:center;border:1px solid var(--ivory-line);border-radius:99px;font-size:.9rem;line-height:1.5;
  transition:background-color .15s,border-color .15s,color .15s,transform .12s}
 .chips input:checked+span{background:var(--side-bg);border-color:var(--side-bg);color:var(--ivory)}
-/* モバイルブラウザは押した要素の箱に半透明の黒を一瞬かぶせることがある。札の上に重ねた四角い入力欄にそれが出て、丸い札に黒い四角が見えた
+/* iPhone は押した要素の箱に半透明の黒を一瞬かぶせる。札の上に重ねた四角い入力欄にそれが出て、丸い札に黒い四角が見えた
    （2026-10-25 かしぇ「種類　評価選択するときのアニメの挙動がなんか変（黒いシカクが一瞬出る）」）。
    小窓と帯の中ではそれを消し、押した反応は札が少し縮む動きで出す */
 dialog.dlg *,.inst-bar *{-webkit-tap-highlight-color:transparent}
@@ -1321,7 +1321,7 @@ DOC_STATES = {
     "alive": ["まだ読み込んでいます", "サーバーは動いています。大きな文書は時間がかかります。"],
     "down": ["サーバーが止まっています", "PC には届きましたが、ダッシュボードのサーバー（dashboard.py --serve）が動いていません。起動してから、もう一度読み込んでください。"],
     "local": ["サーバーが止まっています", "この PC のサーバー（dashboard.py --serve）が動いていません。起動してから、もう一度読み込んでください。"],
-    "nonet": ["PC に届きません", "PC が起動しているか、この端末から PC へつながっているかを確かめてから、もう一度読み込んでください。"],
+    "nonet": ["PC に届きません", "PC が起動しているか、この端末から PC へつながっているか（Tailscale など）を確かめてから、もう一度読み込んでください。"],
     "forbidden": ["合言葉を確かめられません", "起動したときに表示された、合言葉つきの URL で開き直してください。"],
     "missing": ["この文書は見つかりません", "調査のフォルダから消えたか、名前が変わった可能性があります。ページを読み込み直すと、一覧が今の中身に変わります。"],
     "other": ["文書を読み込めませんでした", "もう一度読み込んでください。"],
@@ -1337,7 +1337,7 @@ DOC_STATES = {
 #  - 開くと履歴を1つ積み、端末の戻るで閉じる。開いている間は本文に暗い面をかけ、押すと閉じる
 # 幅と開閉は localStorage に覚える。スクリプトが動かなくても一覧は CSS だけで出ている
 SIDE_JS = """(function(){var b=document.body,s=document.getElementById('side'),g=s.querySelector('.grip'),
-// ホーム画面から開いたか。navigator.standalone か display-mode で見る（CSS の body.app の指定が使う）
+// ホーム画面から開いたか。iPhone は navigator.standalone、ほかは display-mode で見る（CSS の body.app の指定が使う）
 app=b.classList.toggle('app',navigator.standalone===true||matchMedia('(display-mode: standalone)').matches),
 m=matchMedia('(max-width:760px)'),K='imozuru-side',LOCK=15,RATIO=1.5,EDGE=24,FLICK=0.3,COMMIT=72,last=288,pushed=false;
 function st(v){try{localStorage.setItem(K,v)}catch(e){}}
@@ -1345,8 +1345,8 @@ try{var v=localStorage.getItem(K);if(v==='0')b.classList.add('collapsed');else i
 function W(){return s.getBoundingClientRect().width}
 var mb=document.querySelector('header .menu'),mn=document.querySelector('main');
 // スマホでは本体が画面いっぱいの箱で、その中がスクロールする。開閉は class を付け替えるだけで、スクロール位置にも角にも触れない
-// （角丸と動きは CSS。前の body の固定と clip-path の切り抜きは、閉じた直後に黒い帯が出た）
-// 一覧を開くと履歴を1つ積み、閉じると戻る。ブラウザが履歴を戻ったとき、#t-… の札の位置まで本体をスクロールし直すことがあり、
+// （角丸と動きは CSS。前の body の固定と clip-path の切り抜きは、iPhone で閉じた直後に黒い帯を出した）
+// 一覧を開くと履歴を1つ積み、閉じると戻る。iPhone は履歴を戻ったとき、#t-… の札の位置まで本体を自分でスクロールし直し、
 // どこまで読んでいても同じ位置へ飛んだ（2026-10-22 かしぇ「サイドバーから復帰するときのスクロール位置が固定されちゃってて　そこにすっとぶ」）。
 // ブラウザの位置の復元を止め、開いたときの読む位置を覚えておき、同じ札のまま閉じたらそこへ戻す。
 // 戻る操作の popstate はあとから届くので、閉じた直後の popstate でも戻し、さらに2コマ後にもう一度戻す
@@ -1388,7 +1388,7 @@ var dv=document.getElementById('docview'),fr=dv.querySelector('iframe'),cur='';
 // 文書の待ちと失敗の札。枠が白いままだと、読み込み中とサーバーの停止が見分けられなかった（2026-10-25）。
 // 0.8秒たっても読み終わらなければ待ちの札を出す（1秒未満の待ちに表示は要らない・design-library animations/loading-family.md）。
 // 読み終わったら枠の中身を見て、HTML の文書が入っていなければ失敗とする。窓口の 403・404 は文字だけのページ、
-// 手前の中継は止まったサーバーの代わりに中身の無い 502、つながらなければブラウザの失敗の画面で、どれも文書ではない。
+// 手前の Tailscale は止まったサーバーの代わりに中身の無い 502、つながらなければブラウザの失敗の画面で、どれも文書ではない。
 // 理由は同じ URL を問い合わせ直して状態の番号で分ける。WebKit はつながらなかった枠に load を出さず、待ちの札のまま止まったので、
 // 3秒たっても読み終わらなければ窓口の manifest に黙って問い合わせ、届かなければその時点で失敗の札にする（動いていれば文は替えない）。
 // 10秒たっても読み終わらなければ文を替えて、もう一度確かめる（10秒を超える待ちは様子を伝える・同じ loading-family.md の Nielsen 1993）。
@@ -1622,7 +1622,7 @@ function refilter(){filter();pi=0;paginate();if(!RM&&ol.animate)running=pages[0]
 // 変換中も打つたびに絞る（欄の打ちかけのローマ字は kana() が続きの候補へ広げる）。Firefox は確定の input を compositionend より先に出すので、確定でも絞り直す
 fi.addEventListener('input',refilter);fi.addEventListener('compositionend',refilter);
 // Enter で先頭の調査を開き、Esc で検索語を消す。ただし変換中の Enter と Esc は IME のもの（確定・取り消し）なので触らない。
-// 変換を確定する Enter が先頭の候補を開く不具合があった（IME の増分検索の挙動）。Safari は keyCode 229 で見分ける
+// Obsidian で、変換を確定する Enter が先頭の候補を開く不具合があった（ja-incremental-search の obsidian-ime-search.md）。Safari は keyCode 229 で見分ける
 fi.addEventListener('keydown',function(e){if(e.isComposing||e.keyCode===229)return;
 if(e.key==='Enter'&&shown.length){e.preventDefault();fi.blur();shown[0].a.click()}
 else if(e.key==='Escape'&&fi.value){fi.value='';refilter()}});
@@ -1703,7 +1703,7 @@ fm.addEventListener('submit',function(){if(envf)envf.value=ua;
 setTimeout(function(){fm.reset();fd.classList.add('sent');var c=fd.querySelector('.done .btn');if(c)c.focus()},0)})}
 // 文書を PDF で保存する。枠（iframe）の文書に印刷の見た目を差し込み、文の根拠と問いの答えを開いてから印刷の画面を出し、終わったら閉じ直す。
 // 前に書き出した文書は印刷の見た目を持たないので、ここで足す。ファイルを直接開いたときは枠の中に触れられないので、文書を別のタブで開く。
-// 一部のブラウザは枠の文書の印刷を頼んでも画面全体を刷るので、文書だけを1枚のページとして開き、そこで印刷の画面を出す（窓口の ?print=1）
+// iPhone と Safari は枠の文書の印刷を頼んでも画面全体を刷るので、文書だけを1枚のページとして開き、そこで印刷の画面を出す（窓口の ?print=1）
 var pb=document.querySelector('.docprint'),fr=document.querySelector('#docview iframe'),PCSS=@@PRINT_CSS@@;
 if(pb&&fr)pb.addEventListener('click',function(){var w=fr.contentWindow,d=null;try{d=w.document;if(!d.body)d=null}catch(x){d=null}
 if(!d){window.open(fr.src,'_blank','noopener');return}
@@ -1715,7 +1715,7 @@ w.focus();w.print()});
 })();""".replace("@@PRINT_CSS@@", json.dumps(skin.PRINT_CSS))
 
 # サーバーに届かないとき、service worker（sw_js）が本体の代わりに返す1枚（2026-10-25 かしぇ「止まっているときの代わりの画面を端末に置いておく仕組み　ほしいね」）。
-# 起動したときにサーバーが止まっていると、手前の中継が中身の無い 502 を返し、本体ごと白い画面になった。
+# 起動したときにサーバーが止まっていると、手前の Tailscale が中身の無い 502 を返し、本体ごと白い画面になった。
 # 見た目は文書の札と同じ象牙の紙をコルク板に1枚置く。5秒ごとに窓口の manifest へ問い合わせ、返事があれば読み直す
 # （かしぇが「自動でつなぎ直す」を選んだ）。service worker は合言葉なしで配るので、調査の題・中身・合言葉は入れない
 OFFLINE_JS = ("(function(){var b=document.querySelector('.acts button'),busy=false;"
@@ -1774,7 +1774,7 @@ def offline_html() -> str:
 # 窓口が /sw.js で配る service worker。サーバーに届かないときだけ、最上位の画面に代わりの画面（offline_html）を返す
 SW_JS = r"""// imozuru の調査記録の service worker。サーバーに届かないときだけ、本体の代わりの画面を返す。
 // 調査のページは端末に置かない（窓口は no-store で返し、ここでも保存しない）。代わりの画面はこのファイルの中に持つので、
-// 入れるときに取りに行くものは無い（ホーム画面のアプリからの取得には合言葉が付かず、合言葉の要る取得が通らないことがある）
+// 入れるときに取りに行くものは無い（ホーム画面のアプリは cookie を分けて持ち、合言葉の要る取得が通らないことがある）
 var PAGE=@@PAGE@@,STATES=@@STATES@@,LOCAL=['127.0.0.1','localhost','[::1]'];
 self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
@@ -1782,7 +1782,7 @@ self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())})
 // 札が「文書が読めた」と取り違える。問い合わせ（manifest）・書体・アイコンは素通りさせる
 self.addEventListener('fetch',function(e){var r=e.request;if(r.mode!=='navigate'||r.destination!=='document')return;e.respondWith(load(r))});
 // 10秒たっても応答の頭が来なければ届かないとみなす（眠っている PC は接続を拒まず黙る）。応答の頭は中身より先に来るので、
-// 窓口が動いていれば大きいページでも10秒はかからない。502・503・504 は手前の中継がサーバーに届かなかった答え
+// 窓口が動いていれば大きいページでも10秒はかからない。502・503・504 は手前の中継（Tailscale）がサーバーに届かなかった答え
 function load(r){var t,late=new Promise(function(res){t=setTimeout(function(){res(null)},10000)});
 return Promise.race([fetch(r).catch(function(){return null}),late]).then(function(x){clearTimeout(t);
 if(x&&[502,503,504].indexOf(x.status)<0)return x;
@@ -2009,15 +2009,15 @@ def guide_html(topics: list[dict]) -> str:
     ops_sp += ops_both
     ops_pc += ops_both
     phone = ("<ol><li>PC で <code>dashboard.py --serve</code> を実行します。合言葉付きの URL が表示されます</li>"
-             "<li>スマホから届く経路（ポート中継やリバースプロキシなど）を用意し、PC の 127.0.0.1 の待ち受けポート（既定 8765）へ中継します。中継先の Host は <code>IMOZURU_SERVE_HOSTS</code> に追加してください</li>"
-             "<li>スマホで、中継先のアドレスに <code>?k=&lt;合言葉&gt;</code> を付けた URL を開きます</li>"
+             "<li>PC とスマホに Tailscale（自分の機器同士だけを接続する VPN）を導入して同じアカウントで接続し、PC で <code>tailscale serve --bg 8765</code> を実行します</li>"
+             "<li>スマホで <code>https://&lt;PC の名前&gt;.&lt;tailnet&gt;.ts.net/?k=&lt;合言葉&gt;</code> を開きます</li>"
              "<li>右上の入れるボタン（下向きの矢印）を押し、表示された手順でホーム画面に追加すると、ロゴのアイコンから起動できます</li></ol>"
-             "<p>配信用のサーバーは PC 内部（127.0.0.1）でのみ待ち受けます。"
+             "<p>配信用の窓口は PC 内部（127.0.0.1）でのみ待ち受け、Tailscale が自分の機器にだけ中継します。"
              "合言葉は <code>IMOZURU_SERVE_TOKEN</code> で固定できます。固定しないと起動ごとに変化し、ホーム画面のアイコンから開けなくなります。</p>")
     claims = '<ul class="claims">' + "".join(f"<li>{status_chip(st)}<span>{esc(text)}</span></li>" for st, text in (
         ("根拠あり", "論点に原文の場所が付いています。"), ("一部のみ", "論点の一部にのみ原文が付いています。"),
         ("根拠なし", "探索したものの、原文が付いていません。"), ("未確認", "抜き書きが未作成のトピックで、地図の論点にまだ印がありません。"))) + "</ul>"
-    counts = (f"<ul><li>トピック: 調査の保存先（表示中のフォルダ）直下のフォルダ1つを1件と数えます</li>"
+    counts = (f"<ul><li>トピック: 調査の保存先（既定 <code>~/research</code>）直下のフォルダ1つを1件と数えます</li>"
               f"<li>原文: <code>sources/</code> のファイルを、拡張子を除いた名前で集計します（PDF とその文字起こしは1本）</li>"
               f"<li>周回数: <code>log.md</code> の「N周目」の見出しと検索の記録から集計します。0周目（地図作成）は含みません。{n}件中 {with_rounds}件に記録があります</li>"
               f"<li>取得元: <code>map.md</code> の原文の表の URL を、媒体ごとに集計します。ホームには上位{SHOWN_HOSTS}件を表示します。{n}件中 {with_hosts}件に記録があります</li>"
@@ -2203,7 +2203,7 @@ def render(topics: list[dict], root: Path, served: bool = False) -> str:
     # ホーム画面のアイコン。画面の高さの数え方を変える apple-mobile-web-app-* の指定とは別物で、見た目の大きさには触れない
     # （apple-mobile-web-app-capable などを足したら、ホーム画面から開いたとき下に帯が出た・2026-10-22）
     icon_link = '<link rel="apple-touch-icon" href="apple-touch-icon.png">' if ICON.is_file() else ""
-    # アプリの指定は合言葉を持つ相手にだけ返すので、認証付きで取りに行かせる（use-credentials）
+    # アプリの指定は合言葉を持つ相手にだけ返すので、cookie を付けて取りに行かせる（use-credentials）
     if served:
         icon_link += '<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">'
     return f"""<!doctype html>

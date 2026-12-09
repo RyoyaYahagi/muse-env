@@ -251,9 +251,9 @@ AIエージェントを活用する上で、全般的に気をつけているこ
   LICENSE を参照）
 - workspace/custom-skills/anything-frontend-product-design/:
   Web プロダクトの機能・情報設計と UI 実装、検証のスキル
-  スイート（第三者のスキル。本体とモジュールの SKILL.md、
-  references、README、LICENSE のみ収録。ライセンスは
-  下記のライセンス節と同梱の LICENSE を参照）
+  スイート（第三者のスキル。リポジトリ全体を上流のまま
+  収録。ライセンスは下記のライセンス節と同梱の LICENSE
+  を参照）
 - workspace/custom-skills/generative-ui/SKILL.md:
   回答用 UI の選定方式
 - workspace/custom-skills/primary_source_web_research/SKILL.md:
@@ -372,19 +372,18 @@ AIエージェントを活用する上で、全般的に気をつけているこ
 
 - MathJax（mathjax-full 3.2.1）：Apache License 2.0。
   workspace/tools/mathjax が利用している。
-- imozuru（MaryCache/imozuru v2.3.3 の適応版）：MIT License。
-  workspace/custom-skills/imozuru に収録。ライセンス全文と
-  著作権表示は同梱の LICENSE を参照。適応にあたって加えた
-  変更点は SKILL.md 冒頭の適応メモに記載している。
+- imozuru（MaryCache/imozuru v2.3.3）：MIT License。
+  workspace/custom-skills/imozuru にスキル一式を上流のまま
+  収録。ライセンス全文と著作権表示は同梱の LICENSE を参照。
 - stack-diagram のスクリプト（caru-ini/stack-diagram の
   build.py／render_png.py）：MIT License。
   workspace/tools/dataflow-kit に収録。ライセンス全文と
   著作権表示は同梱の LICENSE-stack-diagram.txt を参照。
-- mekiki（sahenjp/mekiki v2026.12.4 の同梱スキル）：MIT License。
+- mekiki（sahenjp/mekiki v2026.12.5 の同梱スキル、一式を上流のまま収録）：MIT License。
   workspace/custom-skills/mekiki に収録。ライセンス全文と
   著作権表示は同梱の LICENSE を参照。
 - Anything Frontend Product Design（R_N_A のスキルスイート）：
   MIT License。workspace/custom-skills/
-  anything-frontend-product-design に収録（本体とモジュールの
-  SKILL.md、references、README のみ）。ライセンス全文と
+  anything-frontend-product-design にリポジトリ全体を上流の
+  まま収録。ライセンス全文と
   著作権表示は同梱の LICENSE を参照。

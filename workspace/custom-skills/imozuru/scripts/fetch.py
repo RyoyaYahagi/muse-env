@@ -135,7 +135,7 @@ MAX_OA_CANDIDATES = 4
 EUROPE_PMC_SEARCH = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 OPENALEX_WORK = "https://api.openalex.org/works/https://doi.org/{}"
 # OpenAlex の推奨に合わせて連絡先を添えた User-Agent を名乗る。
-OA_API_UA = "imozuru/1.0 (mailto:<email>)"
+OA_API_UA = "imozuru/1.0 (mailto:imozuru@users.noreply.github.com)"
 _sleep = time.sleep
 
 
@@ -298,8 +298,8 @@ def url_problem(url: str) -> str | None:
     つなぐ直前に引き直して確かめた IP へじかにつなぐことで防ぐ。
     プロキシを通すときは名前をプロキシが引くので、この固定では DNS rebinding を防げない。
 
-    ホストの部分に「@」か「%」があれば断る。urlsplit は「<email>」の a.example を見るが、
-    urllib は <email> をそのまま引き、「%61」は urllib だけが a に戻す。検査とつなぐ先がずれる。
+    ホストの部分に「@」か「%」があれば断る。urlsplit は「x@a.example」の a.example を見るが、
+    urllib は x@a.example をそのまま引き、「%61」は urllib だけが a に戻す。検査とつなぐ先がずれる。
     VPN などで外の名前まで内側の宛先に引ける環境では、環境変数 IMOZURU_ALLOW_PRIVATE=1 で
     宛先の検査だけを外せる（http(s) の検査は残る）。
     """
@@ -572,31 +572,6 @@ def pdf_save(url: str, out: Path) -> bool:
         return False
     out.write_bytes(body)
     return True
-
-
-def _pdf_retry_worth(url: str, text: str) -> bool:
-    """HTML で受け取ったページに、名乗りを変えた PDF の取り直し（pdf_save）を試す価値があるか。
-
-    以前は全 HTML ページで無条件に取り直していた（HAL が名乗りで応答を変える名残）。
-    通常の HTML サイトが名乗りだけで PDF を返すことはまず無く、取得が全件2倍になって
-    通信量と 429 の誘発要因になっていた。PDF らしい URL・HAL・
-    変換後の本文が PDF らしい場合と、本文に問題（短い・壁）がある場合だけに絞る。
-    HAL の記録ページ自体の取り直しは _try_hal_document が別に担う。
-    """
-    if text.lstrip().startswith("%PDF"):
-        return True
-    try:
-        parts = urllib.parse.urlsplit(url)
-        host = (parts.hostname or "").lower()
-        path = parts.path.lower()
-    except ValueError:
-        host, path = "", url.lower()
-    if host == "hal.science" or host.endswith(".hal.science"):
-        return True
-    if ".pdf" in path or "/pdf/" in path:
-        return True
-    prob_kind, _ = content_problem(text, is_pdf=False)
-    return prob_kind is not None
 
 
 # Shift_JIS と名乗るページの多くは実際には Windows の拡張（①・髙 など）を含むので、上位互換の cp932 で読む
@@ -1954,10 +1929,9 @@ def fetch_source(
         saved = kept
         # HAL は、ブラウザの名乗りには閲覧用の HTML を、それ以外の名乗りには PDF 本体を返す。
         # 前は ax の取り直しで PDF を受け取っていた。いまは名乗りを変えて自分で頼み直す。
-        # ただし全 HTML ページで取り直すと取得が全件2倍になるため、PDF らしい場合だけに
-        # 絞る（_pdf_retry_worth）。取り直さない場合は HTML の本文がそのまま残る
+        # ax を使っていたころと同じく、HTML のページには2回頼むことになる
         pdf = sources / f"{name}.pdf"
-        if _pdf_retry_worth(url, text) and pdf_save(url, pdf) and pdf.read_bytes()[:5] == b"%PDF-":
+        if pdf_save(url, pdf) and pdf.read_bytes()[:5] == b"%PDF-":
             pdf_text = pdf_to_text(pdf)
             if len(pdf_text.strip()) < 200:
                 pdf_text, _ = ocr_if_longer(pdf, pdf_text)  # 使えなければ HTML の本文が残る

@@ -80,8 +80,8 @@ def url_problem(url: str) -> str | None:
     つなぐ直前に引き直して確かめた IP へじかにつなぐことで防ぐ。
     プロキシを通すときは名前をプロキシが引くので、この固定では DNS rebinding を防げない。
 
-    ホストの部分に「@」か「%」があれば断る。urlsplit は「<email>」の a.example を見るが、
-    urllib は <email> をそのまま引き、「%61」は urllib だけが a に戻す。検査とつなぐ先がずれる。
+    ホストの部分に「@」か「%」があれば断る。urlsplit は「x@a.example」の a.example を見るが、
+    urllib は x@a.example をそのまま引き、「%61」は urllib だけが a に戻す。検査とつなぐ先がずれる。
     VPN などで外の名前まで内側の宛先に引ける環境では、環境変数 IMOZURU_ALLOW_PRIVATE=1 で
     宛先の検査だけを外せる（http(s) の検査は残る）。
     """
