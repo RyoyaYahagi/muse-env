@@ -586,10 +586,11 @@ class H(BaseHTTPRequestHandler):
         h = self.headers.get("Authorization") or ""
         return h.startswith("Bearer ") and hmac.compare_digest(h[7:], TOKEN)
     def do_GET(self):
-        if not self.authorized():
-            return self.send_json({"error": "unauthorized"}, 401)
         parsed = urlparse(self.path)
         p = parsed.path
+        # /health は deploy-lane の検証用。localhost 限定で ok だけ返す
+        if p != "/health" and not self.authorized():
+            return self.send_json({"error": "unauthorized"}, 401)
         if p == "/health":
             return self.send_json({"ok": True})
         if p == "/usage":
